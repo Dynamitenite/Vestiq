@@ -1,0 +1,61 @@
+# Technology stack
+
+Everything is TypeScript in one pnpm monorepo. No Redis, no separate search engine, no microservices: the fewer moving parts, the more time for correctness and tests.
+
+Version policy: use current stable (LTS for Node) at project start, pin exact versions in `package.json` and the lockfile, and record upgrades in `docs/PROGRESS.md`. Any new dependency needs a one-line reason in its PR and a row here.
+
+## Application
+| Layer | Technology | Why |
+|---|---|---|
+| Language / tooling | TypeScript (strict), Node.js LTS, pnpm workspaces, ESLint, Prettier | One language, shared types between web and API |
+| Frontend | Next.js (App Router), React, Tailwind CSS, shadcn/ui, TanStack Query | Fast to build forms, tables and the size-by-store stock grid |
+| API | NestJS on the Fastify adapter | Module boundaries match the design, guards for permissions, DI for testing |
+| Validation / contracts | Zod in `packages/shared`; OpenAPI served at `/api/docs` | One schema for API validation and frontend forms; generated API docs |
+| Database | PostgreSQL 16 | Transactions, row locks, CHECK constraints, triggers, savepoints, full-text search |
+| ORM / migrations | Drizzle ORM + drizzle-kit | Typed queries; raw SQL where concurrency matters |
+| Background jobs | pg-boss | Queue inside Postgres so jobs are enqueued in the business transaction; no Redis |
+| Search | Postgres full-text + `pg_trgm` | Enough for thousands of SKUs |
+| Auth | httpOnly session cookie, `sessions` table, argon2id | Simple, revocable, safe |
+| Logging / errors | pino (request id on every line), Sentry | Traceability and error tracking |
+
+## Testing
+| Level | Technology |
+|---|---|
+| Unit | Vitest (allocation ranking, transition tables, totals, permission map) |
+| Integration + concurrency | Vitest + Supertest + Testcontainers (real Postgres); parallel requests for the stock tests |
+| End to end | Selenium IDE (course requirement, replaces Playwright): delivery order to delivered; pickup; return. Projects are `.side` files in `tests/selenium/`; run in CI with `selenium-side-runner` |
+
+## DevOps and GitOps (built in tiers; see ARCHITECTURE.md section 14)
+Course toolchain requirement: Backstage (or GitHub Template Repos), Terraform, Ansible, Docker, Kubernetes, Argo CD. All of these are required; only tier 5 is optional.
+| Tier | Technology | Purpose |
+|---|---|---|
+| 1 | Docker (multi-stage, non-root), Docker Compose, GitHub Actions, GitHub Container Registry | Same image from laptop to server; CI on every pull request; auto-deploy `main` to staging |
+| 2 | k3s (Kubernetes), Kustomize, Argo CD, CloudNativePG, Sealed Secrets, Traefik, cert-manager | Self-healing runtime; the live system always matches Git; Postgres with backups; encrypted secrets; TLS |
+| 3 | Terraform, Ansible | Infrastructure and server setup as code (required by the course toolchain) |
+| 4 | GitHub Template Repos (chosen over Backstage on 2026-12-16) | Developer scaffolding: starter repos for web, API and infrastructure (required by the course toolchain) |
+| 5 (stretch) | Prometheus + Grafana, HorizontalPodAutoscaler | Metrics, dashboards, alerts, autoscaling |
+
+## Simulated integrations (interfaces with fake implementations)
+`NotificationChannel` (console/DB, optional email), `CourierGateway` (fake tracking numbers and statuses). No payment gateway in v1.
+
+## Developer workflow
+the assistant for implementation, GitHub Projects for the backlog (75 stories, three assignees), GitHub pull requests with CI required. the assistant never appears as author or co-author (see `AGENT_RULES.md` git rules).
+
+## Why these and not others (short)
+- Modular monolith over microservices: stock, orders and allocation must commit in one transaction.
+- Postgres + pg-boss over Redis/Kafka: jobs and data commit together, one less system to run.
+- Conditional `UPDATE` over application locks: the database decides atomically, no race windows.
+- Session cookies over JWT: revocable, no token storage in the browser.
+- NestJS over bare Express: forces the module structure the design relies on. If the team finds it too slow to learn, Fastify + a hand-rolled module layout is the fallback; record that in an ADR before switching.
+
+
+## UI testing with Selenium IDE
+
+Selenium IDE is mandatory for UI testing (course requirement, decided 2026-12-17). It replaces Playwright. API and stock logic are still tested with Vitest, Supertest and Testcontainers.
+
+- Tests are Selenium IDE projects saved as `.side` files in `tests/selenium/`, one file per flow or story (for example `us-31-checkout.side`). Commit them with the story's PR.
+- A person records them in the Selenium IDE browser extension (Chrome or Firefox) against `http://localhost:3000`. the assistant cannot operate the extension, so it prepares the app and the test data; the developer records and saves the `.side` file.
+- Every interactive element in `apps/web` gets a stable `data-testid` attribute (kebab-case, for example `checkout-submit`, `cart-line-qty-input`). Selenium tests locate by `id=` or `css=[data-testid="..."]`, never by position or visible text.
+- `pnpm db:seed` must produce a deterministic dataset (known logins, SKUs and stock levels) so recorded tests replay the same way. Document the seed users in `docs/TESTING.md`.
+- Headless and CI runs use `selenium-side-runner` (`pnpm test:ui`, which runs `selenium-side-runner tests/selenium/*.side` against a running stack from `docker compose up`). Keep this job separate from the fast unit test job.
+- Each story with UI gets at least one happy-path `.side` test; the 3 required flows (delivery order to delivered, pickup, return) are mandatory.

@@ -1,0 +1,34 @@
+# Progress log
+
+Living status file. Update it at the end of every story or foundation task (it is part of the definition of done). Newest entries at the top of the log. Keep it factual: what changed, where, what the next person must know.
+
+## Snapshot (update this block each time)
+- **Date:** 2026-12-16
+- **Phase:** Planning complete; Stage 0 (foundation) not started in the repo.
+- **Repo state:** documentation bundle only. No application code yet.
+- **Board state (GitHub Project):** US-01, 02, 03, 04, 05, 06, 07, 08, 09, 10 (Epic 1) are In Progress, still assigned round-robin; the other 65 are To do. The target division in `docs/STORY_MAP.md` has not yet been applied to the board.
+- **Blockers / decisions pending:** see "Open questions" in `docs/PROJECT_CONTEXT.md`.
+
+## Next actions (in order)
+1. Reassign GitHub issues to match `docs/STORY_MAP.md` (Epic 1 stories in progress stay with current owners).
+2. Create GitHub issues for foundation tasks F-01 to F-12.
+3. Dynamitenite: F-01, F-02, F-04 (monorepo, baseline schema, shared helpers), then F-03 auth skeleton with US-01, then F-06 and F-07. All three review the schema (F-02) before migrations merge. priyadharsinee275: F-05 seed, F-09 shipment state table, F-10 job runner, F-12 DevOps Tier 1, in parallel.
+4. Stage 1 (26 stories) as one thin end-to-end slice. Merge order for checkout: F-06, then US-40/41/42 as `allocateAndReserve` (F-07), then US-33.
+5. DevOps Tier 1 running on staging by the end of Stage 1. The course requires the full toolchain (Terraform, Ansible, Docker, Kubernetes, Argo CD, GitHub Template Repos), so tiers 2 to 4 are mandatory, not stretch; plan them from Stage 1 onward.
+
+## Stage tracker
+| Stage | Stories | Status |
+|---|---|---|
+| 0 Foundation | F-01 to F-12 | Not started |
+| 1 One delivery order end to end | 26 | Epic 1 partly in progress |
+| 2 Pickup, transfers, exceptions, returns | 29 | Not started |
+| 3 Polish | 20 | Not started |
+
+## Log
+Format: `YYYY-MM-DD | who | US-xx or F-xx | what | PR link | notes for the next person`
+
+- 2026-12-16 | planning | docs | Architecture, tech stack, story map, project context, the assistant rules written | n/a | Start with Next actions above
+
+- 2026-12-17: Decision: Selenium IDE for UI tests (replaces Playwright). F-01 follow-up: add `tests/selenium/`, `pnpm test:ui` script, `docs/TESTING.md`.
+
+- 2026-12-17: Decision: Dynamitenite wants hands-on involvement. Learning mode added to AGENT_RULES.md; he writes core stock logic himself.
