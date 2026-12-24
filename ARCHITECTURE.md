@@ -65,7 +65,7 @@ This document is the source of truth for design decisions. If code and this docu
 | Validation | Zod in `packages/shared` | One schema for API validation and frontend forms |
 | Auth | httpOnly session cookie, sessions table, argon2id | Simple, revocable, safe |
 | Search | Postgres full-text + `pg_trgm` | Good enough for thousands of SKUs |
-| Tests | Vitest, Supertest + Testcontainers, Selenium IDE UI tests (`.side` files) | Real Postgres in tests; no mocks for stock logic |
+| Tests | Vitest, Supertest + Testcontainers, Playwright UI tests | Real Postgres in tests; no mocks for stock logic |
 | CI | GitHub Actions | Lint, typecheck, test, build and push images, bump the deploy tag |
 | Containers | Docker (multi-stage, non-root images), GitHub Container Registry | Same image from laptop to production |
 | Infrastructure | Terraform | Servers, network, firewall and DNS as code |
@@ -399,7 +399,7 @@ Pagination `?page=&pageSize=` returning `{ items, total }`. OpenAPI served at `/
 | Unit | Ranking, transition tables, totals, permission map | Vitest |
 | Integration | Each module against real Postgres | Supertest + Testcontainers |
 | Concurrency | The system rules below | Vitest, parallel requests against real DB |
-| UI end-to-end | Delivery order to delivered; pickup; return | Selenium IDE (`tests/selenium/*.side`) |
+| UI end-to-end | Delivery order to delivered; pickup; return | Playwright (`tests/e2e/*.spec.ts`) |
 
 **Required tests (these back the "industry ready" claim):**
 1. 50 parallel checkouts for a variant with ATP 10 at one store: exactly 10 orders created, 40 get `INSUFFICIENT_STOCK`, `reserved = 10`.
@@ -520,13 +520,13 @@ Every container has resource requests and limits, runs as non-root, and has a Po
 Online payments and refunds through a payment gateway, and real courier gateways, Shopify and marketplace connectors, GST invoicing, barcode scanning on mobile, offline store app, demand-based replenishment, expiry and serial-number modules for other retail types, bin locations, RLS by default, read replicas and a separate reporting store at scale.
 
 
-## UI testing with Selenium IDE
+## UI testing with Playwright
 
-Selenium IDE is mandatory for UI testing (course requirement, decided 2026-12-17). It replaces Playwright. API and stock logic are still tested with Vitest, Supertest and Testcontainers.
+Playwright is the UI testing tool (decided 2026-12-24; replaces the 2026-12-17 Selenium IDE decision). API and stock logic are still tested with Vitest, Supertest and Testcontainers.
 
-- Tests are Selenium IDE projects saved as `.side` files in `tests/selenium/`, one file per flow or story (for example `us-31-checkout.side`). Commit them with the story's PR.
-- A person records them in the Selenium IDE browser extension (Chrome or Firefox) against `http://localhost:3000`. the assistant cannot operate the extension, so it prepares the app and the test data; the developer records and saves the `.side` file.
-- Every interactive element in `apps/web` gets a stable `data-testid` attribute (kebab-case, for example `checkout-submit`, `cart-line-qty-input`). Selenium tests locate by `id=` or `css=[data-testid="..."]`, never by position or visible text.
-- `pnpm db:seed` must produce a deterministic dataset (known logins, SKUs and stock levels) so recorded tests replay the same way. Document the seed users in `docs/TESTING.md`.
-- Headless and CI runs use `selenium-side-runner` (`pnpm test:ui`, which runs `selenium-side-runner tests/selenium/*.side` against a running stack from `docker compose up`). Keep this job separate from the fast unit test job.
-- Each story with UI gets at least one happy-path `.side` test; the 3 required flows (delivery order to delivered, pickup, return) are mandatory.
+- Tests are TypeScript files in `tests/e2e/`, one file per flow or story (for example `us-31-checkout.spec.ts`). Commit them with the story's PR.
+- Tests run against `http://localhost:3000` (set as `baseURL` in `playwright.config.ts`). `playwright codegen` can record a first draft; add assertions before committing.
+- Every interactive element in `apps/web` gets a stable `data-testid` attribute (kebab-case, for example `checkout-submit`, `cart-line-qty-input`). Tests locate with `page.getByTestId(...)`, never by position.
+- `pnpm db:seed` must produce a deterministic dataset (known logins, SKUs and stock levels) so tests behave the same on every run. Document the seed users in `docs/TESTING.md`.
+- `pnpm test:ui` runs `playwright test` against a running stack from `docker compose up`, locally and in CI. Keep this job separate from the fast unit test job.
+- Each story with UI gets at least one happy-path test; the 3 required flows (delivery order to delivered, pickup, return) are mandatory.

@@ -55,6 +55,8 @@ Work is submitted for evaluation as a **pull request link** in a GitHub organiza
 ## Facts about the retailer model (use in seed data, demos, report)
 Bangalore-based fictional retailer: 1 warehouse, 5 stores, about 200 products (shirts, t-shirts, jeans, dresses, footwear), 4 to 6 sizes and 2 to 4 colours each (about 2,000 variants). Stock is deliberately uneven so size gaps, transfers, reallocation and low-stock alerts appear naturally in demos.
 
-- 2026-12-17: Selenium IDE is required for UI testing by the course. It replaces Playwright. Tests live in `tests/selenium/*.side`; UI elements carry `data-testid`.
+- 2026-12-17 (superseded on 2026-12-24): Selenium IDE is required for UI testing by the course. It replaces Playwright. Tests live in `tests/selenium/*.side`; UI elements carry `data-testid`.
+
+- 2026-12-24: Playwright is now the UI testing tool, replacing Selenium IDE. Tests live in `tests/e2e/`.
 
 - 2026-12-17: Working style decision: learning mode by default (explain first, developer writes core logic, the assistant writes boilerplate/tests/config, short quiz per story).

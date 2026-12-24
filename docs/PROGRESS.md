@@ -29,6 +29,8 @@ Format: `YYYY-MM-DD | who | US-xx or F-xx | what | PR link | notes for the next 
 
 - 2026-12-16 | planning | docs | Architecture, tech stack, story map, project context, the assistant rules written | n/a | Start with Next actions above
 
-- 2026-12-17: Decision: Selenium IDE for UI tests (replaces Playwright). F-01 follow-up: add `tests/selenium/`, `pnpm test:ui` script, `docs/TESTING.md`.
+- 2026-12-24: Decision: Playwright for UI tests (replaces Selenium IDE). F-01 follow-up: add `tests/e2e/`, `playwright.config.ts`, `pnpm test:ui` script, `docs/TESTING.md`.
+
+- 2026-12-17: Decision (superseded on 2026-12-24): Selenium IDE for UI tests (replaces Playwright). F-01 follow-up: add `tests/selenium/`, `pnpm test:ui` script, `docs/TESTING.md`.
 
 - 2026-12-17: Decision: Dynamitenite wants hands-on involvement. Learning mode added to AGENT_RULES.md; he writes core stock logic himself.
