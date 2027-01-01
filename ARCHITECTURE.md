@@ -224,7 +224,7 @@ The database cannot check these, because each one compares rows in different tab
 - **Stock grid (US-20):** stock is shown as a size × store grid for each colour, the way store staff think about it. This one query and screen is the core of the demo.
 - **Pricing:** MRP and selling price are both stored; the discount shown to customers is derived, never stored.
 - **Returns (US-63 to US-67):** reasons include `SIZE_TOO_SMALL`, `SIZE_TOO_LARGE`, `NOT_AS_PICTURED`, `DEFECTIVE`, `OTHER`. A size exchange is handled as a return plus a new order for the other size, with no new story needed; the size reasons feed the fulfilment and sales reports.
-- **Seed data:** about 200 products across shirts, t-shirts, jeans, dresses and footwear, each with 4 to 6 sizes and 2 to 4 colours (roughly 2,000 variants), spread unevenly over 1 warehouse and 5 stores in Bangalore so that size gaps, transfers and reallocation show up naturally in the demo.
+- **Seed data:** about 200 products across shirts, t-shirts, jeans, dresses and footwear, each with 4 to 6 sizes and 2 to 4 colours (roughly 2,000 variants), spread unevenly over 1 warehouse and 5 stores in Coimbatore (RS Puram, Gandhipuram, Peelamedu, Saibaba Colony, Singanallur) so that size gaps, transfers and reallocation show up naturally in the demo.
 
 ---
 
