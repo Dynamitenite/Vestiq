@@ -28,6 +28,7 @@ describe('phoneSchema', () => {
   it.each([
     ['too short', '98765'],
     ['too long', '98765432101'],
+    ['a first digit below 6', '5876543210'],
     ['a landline', '0422 2345678'],
     ['another country', '+1 415 555 2671'],
     ['letters', '98765abcde'],
