@@ -1,1 +1,56 @@
 @import 'tailwindcss';
+
+/* Colours from the logo. The names are the ones shadcn/ui components expect. */
+:root {
+  --navy: #001b3d;
+  --sky: #159aff;
+  --background: #ffffff;
+  --foreground: var(--navy);
+  --primary: var(--navy);
+  --primary-foreground: #ffffff;
+  --secondary: #e8f0f8;
+  --secondary-foreground: var(--navy);
+  --muted: #f2f6fa;
+  --muted-foreground: #4d6076;
+  --accent: #e8f0f8;
+  --accent-foreground: var(--navy);
+  --destructive: #b91c2b;
+  --border: #ccd7e3;
+  --input: #8496a9;
+  --ring: var(--sky);
+}
+
+@theme inline {
+  --font-sans: var(--font-figtree);
+  --color-navy: var(--navy);
+  --color-sky: var(--sky);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+/* A clothing tag: cut top corners and a punched hole. */
+@utility hang-tag {
+  clip-path: polygon(3.5rem 0, calc(100% - 3.5rem) 0, 100% 3.5rem, 100% 100%, 0 100%, 0 3.5rem);
+  mask: radial-gradient(circle at 50% 2rem, transparent 0.65rem, black 0.7rem);
+}

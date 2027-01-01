@@ -10,8 +10,12 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@tanstack/react-query": "5.109.0",
     "@vestiq/shared": "workspace:*",
+    "class-variance-authority": "0.7.1",
+    "cn": "0.5.2",
     "next": "16.5.3",
+    "radix-ui": "1.10.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

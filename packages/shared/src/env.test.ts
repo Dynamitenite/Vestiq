@@ -17,6 +17,11 @@ describe('loadEnv', () => {
     expect(loadEnv({ ...valid, API_PORT: '5000' }).API_PORT).toBe(5000);
   });
 
+  it('keeps only the origin of WEB_ORIGIN, as browsers send it', () => {
+    const env = loadEnv({ ...valid, WEB_ORIGIN: 'https://shop.example.com/' });
+    expect(env.WEB_ORIGIN).toBe('https://shop.example.com');
+  });
+
   it('names the missing DATABASE_URL in the error', () => {
     expect(() => loadEnv({ SESSION_SECRET: valid.SESSION_SECRET })).toThrow(/DATABASE_URL/);
   });

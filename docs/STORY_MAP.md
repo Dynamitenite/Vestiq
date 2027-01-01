@@ -2,7 +2,7 @@
 
 Source of truth for who owns what. Owners are the target division agreed on 2026-12-16 (25 stories each). GitHub assignees may still show the old round-robin until someone updates the board; if GitHub and this file disagree, ask the team which is current, then fix the other.
 
-Issue numbers were read from the GitHub Project board on 2026-12-16; verify before scripting against them.
+Issue numbers were read from the GitHub Project board on 2026-12-16; verify before scripting against them. The issues are in the repo `Amrita-Uni/Amrita_Agile`, not in the code repo, so a pull request links one with `Closes Amrita-Uni/Amrita_Agile#NNN`.
 
 **Stages:** 1 = one delivery order end to end (26 stories), 2 = pickup, transfers, exceptions, returns (29), 3 = polish (20). See `ARCHITECTURE.md` section 13. **Rule N** refers to `ARCHITECTURE.md` section 6.
 

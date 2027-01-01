@@ -1,4 +1,6 @@
 import Image from 'next/image';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 export default function HomePage() {
   return (
@@ -15,7 +17,12 @@ export default function HomePage() {
       <h1 data-testid="home-title" className="sr-only">
         Vestiq
       </h1>
-      <p className="mt-2 text-gray-600">Multi-store inventory, orders and fulfilment.</p>
+      <p className="text-muted-foreground mt-2">Multi-store inventory, orders and fulfilment.</p>
+      <Button asChild className="mt-6">
+        <Link data-testid="home-sign-in" href="/login">
+          Sign in
+        </Link>
+      </Button>
     </main>
   );
 }

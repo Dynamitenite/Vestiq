@@ -1,5 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Controller, Get, Inject, Logger, Res } from '@nestjs/common';
+import { Public } from '../common/auth.js';
 import { DB, type Database } from '../db/database.module.js';
 
 const TIMEOUT_MS = 2000;
@@ -7,6 +8,7 @@ const TIMEOUT_MS = 2000;
 const PROBE = { text: 'select 1', query_timeout: TIMEOUT_MS };
 
 /** Readiness: can this process serve requests right now? It needs Postgres for that. */
+@Public()
 @Controller('ready')
 export class ReadyController {
   private readonly logger = new Logger(ReadyController.name);

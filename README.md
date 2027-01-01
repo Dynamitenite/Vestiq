@@ -38,11 +38,12 @@ git clone <repo-url> && cd Vestiq
 cp .env.example .env                     # then set SESSION_SECRET
 pnpm install
 docker compose up -d                     # Postgres; wait until `docker compose ps` shows healthy
-pnpm db:migrate && pnpm db:seed          # no tables until F-02, no seed data until F-05
+pnpm db:migrate && pnpm db:seed          # tables and four demo users (docs/TESTING.md)
 pnpm dev                                 # web, api, worker
 ```
 - Web: http://localhost:3000
 - API liveness: http://localhost:4000/health
+- API docs: http://localhost:3000/api/docs
 - API version through the web app: http://localhost:3000/api/v1/version
 
 All settings live in the single root `.env`; real environment variables override it.
