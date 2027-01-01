@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { Controller, Get, Inject, Logger, ServiceUnavailableException } from '@nestjs/common';
+import { Controller, Get, Inject, Logger, Res } from '@nestjs/common';
 import { DB, type Database } from '../db/database.module.js';
 
 const TIMEOUT_MS = 2000;
@@ -14,7 +14,7 @@ export class ReadyController {
   constructor(@Inject(DB) private readonly db: Database) {}
 
   @Get()
-  async check() {
+  async check(@Res({ passthrough: true }) reply: { status(code: number): unknown }) {
     try {
       await Promise.race([
         this.db.$client.query(PROBE),
@@ -27,7 +27,9 @@ export class ReadyController {
       // The reason goes to the log only; callers must not learn database details.
       const { code, message } = error as Error & { code?: string };
       this.logger.warn(`Database check failed: ${message || code}`);
-      throw new ServiceUnavailableException({ status: 'unavailable' });
+      // Not thrown: Kubernetes calls this, so it does not use the API error shape.
+      reply.status(503);
+      return { status: 'unavailable' };
     }
     return { status: 'ok' };
   }
