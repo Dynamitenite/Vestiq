@@ -14,6 +14,7 @@ const ROLES_BY_PERMISSION = {
   'return.decide': ['ADMIN', 'STORE_MANAGER'],
   'report.view': ['ADMIN', 'STORE_MANAGER'], // also audit history
   'order.own': ['CUSTOMER'], // place, cancel and track their own orders and returns
+  'profile.edit': ['CUSTOMER'], // their own name and phone number
 } as const satisfies Record<string, readonly UserRole[]>;
 
 export type Permission = keyof typeof ROLES_BY_PERMISSION;

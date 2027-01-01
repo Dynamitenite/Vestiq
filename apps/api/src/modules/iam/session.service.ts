@@ -37,6 +37,7 @@ export class SessionService {
         retailerId: users.retailerId,
         email: users.email,
         name: users.name,
+        phone: users.phone,
         role: users.role,
         storeIds: sql<string[]>`array(
           select ${userStoreAssignments.storeId} from ${userStoreAssignments}

@@ -4,3 +4,4 @@ export * from './enums.js';
 export { ERROR_STATUS, type ApiErrorBody, type ErrorCode } from './errors.js';
 export { homePageFor } from './home-page.js';
 export { canAccessStore, hasPermission, type Permission } from './permissions.js';
+export { phoneSchema, profileSchema, type ProfileInput } from './profile.js';

@@ -16,6 +16,7 @@ const expected: Record<Permission, string> = {
   'return.decide': 'ADMIN STORE_MANAGER',
   'report.view': 'ADMIN STORE_MANAGER',
   'order.own': 'CUSTOMER',
+  'profile.edit': 'CUSTOMER',
 };
 
 describe('hasPermission', () => {

@@ -3,25 +3,16 @@
 import { useMutation } from '@tanstack/react-query';
 import { homePageFor, type LoginInput, loginSchema, type UserRole } from '@vestiq/shared/browser';
 import { useRouter } from 'next/navigation';
-import { type ComponentProps, type SubmitEvent, useState, useSyncExternalStore } from 'react';
+import { type SubmitEvent, useState } from 'react';
+import { FormField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { postApi } from '@/lib/api';
-
-type FieldErrors = Partial<Record<keyof LoginInput, string>>;
-
-const neverChanges = () => () => {};
+import { focusFirstError, getFieldErrors, useIsReady } from '@/lib/form';
 
 export function LoginForm() {
   const router = useRouter();
-  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  // False until the browser has loaded the code of this form. Before that, a click would do nothing.
-  const isReady = useSyncExternalStore(
-    neverChanges,
-    () => true,
-    () => false,
-  );
+  const isReady = useIsReady();
+  const [errors, setErrors] = useState<ReturnType<typeof getFieldErrors>>({});
   const login = useMutation({
     mutationFn: (input: LoginInput) => postApi<{ role: UserRole }>('/auth/login', input),
     onSuccess: ({ role }) => router.replace(homePageFor(role)),
@@ -32,35 +23,34 @@ export function LoginForm() {
     const form = event.currentTarget;
     const result = loginSchema.safeParse(Object.fromEntries(new FormData(form)));
     if (!result.success) {
-      const errors: FieldErrors = {};
-      for (const issue of result.error.issues) {
-        errors[issue.path[0] as keyof LoginInput] ??= issue.message;
-      }
-      setFieldErrors(errors);
+      const found = getFieldErrors(result.error);
+      setErrors(found);
       login.reset();
-      form.querySelector<HTMLInputElement>(errors.email ? '#email' : '#password')?.focus();
+      focusFirstError(form, found);
       return;
     }
-    setFieldErrors({});
+    setErrors({});
     login.mutate(result.data);
   }
 
   return (
     // method="post": if JavaScript has not loaded yet, the password must not end up in the URL.
     <form method="post" noValidate onSubmit={handleSubmit} className="space-y-5">
-      <Field
+      <FormField
         label="Email"
         name="email"
         type="email"
         autoComplete="username"
-        error={fieldErrors.email}
+        data-testid="login-email"
+        error={errors.email}
       />
-      <Field
+      <FormField
         label="Password"
         name="password"
         type="password"
         autoComplete="current-password"
-        error={fieldErrors.password}
+        data-testid="login-password"
+        error={errors.password}
       />
       {login.error && (
         <p role="alert" data-testid="login-error" className="text-destructive text-sm font-medium">
@@ -77,33 +67,5 @@ export function LoginForm() {
         {login.isPending || login.isSuccess ? 'Signing in…' : 'Sign in'}
       </Button>
     </form>
-  );
-}
-
-function Field({
-  label,
-  name,
-  error,
-  ...input
-}: ComponentProps<'input'> & { label: string; name: string; error?: string }) {
-  const errorId = `${name}-error`;
-  return (
-    <div className="space-y-2">
-      <Label htmlFor={name}>{label}</Label>
-      <Input
-        id={name}
-        name={name}
-        data-testid={`login-${name}`}
-        aria-invalid={!!error}
-        aria-describedby={error && errorId}
-        className="h-11"
-        {...input}
-      />
-      {error && (
-        <p id={errorId} data-testid={`login-${name}-error`} className="text-destructive text-sm">
-          {error}
-        </p>
-      )}
-    </div>
   );
 }

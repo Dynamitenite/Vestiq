@@ -1,14 +1,5 @@
-import { expect, type Page, test } from '@playwright/test';
-
-// Created by `pnpm db:seed`.
-const PASSWORD = 'Vestiq-demo-1';
-
-async function signIn(page: Page, email: string, password = PASSWORD) {
-  await page.goto('/login');
-  await page.getByTestId('login-email').fill(email);
-  await page.getByTestId('login-password').fill(password);
-  await page.getByTestId('login-submit').click();
-}
+import { expect, test } from '@playwright/test';
+import { signIn } from './sign-in';
 
 for (const { email, path, title } of [
   { email: 'admin@vestiq.test', path: '/admin', title: 'Admin dashboard' },

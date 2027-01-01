@@ -6,6 +6,7 @@ import { AuthService } from './auth.service.js';
 import { LoginLimiter } from './login-limiter.js';
 import { MeController } from './me.controller.js';
 import { OriginGuard } from './origin.guard.js';
+import { ProfileService } from './profile.service.js';
 import { SessionService } from './session.service.js';
 
 @Module({
@@ -13,6 +14,7 @@ import { SessionService } from './session.service.js';
   providers: [
     AuthService,
     SessionService,
+    ProfileService,
     LoginLimiter,
     // APP_GUARD puts a guard on every route of the whole API, in this order.
     { provide: APP_GUARD, useClass: OriginGuard },

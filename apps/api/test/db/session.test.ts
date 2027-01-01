@@ -34,6 +34,7 @@ describe('SessionService', () => {
       retailerId: shop.retailerId,
       email: 'asha@example.com',
       name: 'Asha',
+      phone: null,
       role: 'CUSTOMER',
       storeIds: [],
     });

@@ -39,9 +39,11 @@ pnpm dev
 pnpm test:ui
 ```
 - Specs live in `tests/e2e/`, one file per flow or story, for example `us-31-checkout.spec.ts`.
+- Sign in with `signIn(page, email)` from `tests/e2e/sign-in.ts`.
 - Locate elements with `page.getByTestId(...)`. Every interactive element needs a `data-testid`.
 - `pnpm exec playwright codegen http://localhost:3000` records a first draft. Add assertions before committing.
 - `us-01-login.spec.ts` enters one wrong password per run. After 10 in 15 minutes the login limit answers instead; restart the API to reset it.
+- `us-04-profile.spec.ts` changes the name and phone of `customer@vestiq.test`. `pnpm db:seed` resets them.
 
 ## Seed users
 `pnpm db:seed` creates these. The password of all four is `Vestiq-demo-1`. Running it again resets them. It refuses to run with `NODE_ENV=production`.

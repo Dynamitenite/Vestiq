@@ -13,12 +13,15 @@ export class ApiError extends Error {
   }
 }
 
+export const postApi = <T>(path: string, body?: object) => callApi<T>('POST', path, body);
+export const patchApi = <T>(path: string, body: object) => callApi<T>('PATCH', path, body);
+
 /** Calls the API from the browser. The session cookie is sent automatically. */
-export async function postApi<T>(path: string, body?: object): Promise<T> {
+async function callApi<T>(method: string, path: string, body?: object): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api/v1${path}`, {
-      method: 'POST',
+      method,
       ...(body && {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),

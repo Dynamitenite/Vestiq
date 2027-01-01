@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+/* Vestiq has no dark theme yet. Without this line, the `dark:` styles of the shadcn/ui components
+   would follow the computer's setting and turn inputs grey on our white pages. */
+@custom-variant dark (&:is(.dark *));
+
 /* Colours from the logo. The names are the ones shadcn/ui components expect. */
 :root {
   --navy: #001b3d;
