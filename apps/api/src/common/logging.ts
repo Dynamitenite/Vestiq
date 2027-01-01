@@ -22,6 +22,9 @@ const currentRequest = new AsyncLocalStorage<Log>();
 export function createAdapter(level: Level, stream?: LogStream): FastifyAdapter {
   const adapter = new FastifyAdapter({
     genReqId: () => randomUUID(),
+    // The web app passes on the visitor's address. Believe it only from our own network,
+    // so nobody on the internet can send a fake one.
+    trustProxy: ['loopback', 'uniquelocal'],
     requestIdHeader: false, // always our own id: one sent by a caller could be fake or repeated
     logger: {
       level,

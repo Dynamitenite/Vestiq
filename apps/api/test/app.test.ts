@@ -43,6 +43,21 @@ describe('api skeleton', () => {
     expect(res.body).toEqual({ version: '0.0.0', commit: 'abc123' });
   });
 
+  it('lists the routes at /api/docs, with the rules for their input', async () => {
+    expect((await request(app.getHttpServer()).get('/api/docs')).status).toBe(200);
+    const res = await request(app.getHttpServer()).get('/api/docs/json');
+    expect(res.status).toBe(200);
+    expect(Object.keys(res.body.paths)).toEqual(
+      expect.arrayContaining(['/api/v1/auth/login', '/api/v1/auth/logout', '/api/v1/me']),
+    );
+    const { schema } =
+      res.body.paths['/api/v1/auth/login'].post.requestBody.content['application/json'];
+    expect(schema).toMatchObject({
+      required: ['email', 'password'],
+      properties: { email: { type: 'string' }, password: { type: 'string', maxLength: 200 } },
+    });
+  });
+
   it('does not put health under the prefix', async () => {
     const res = await request(app.getHttpServer()).get('/api/v1/health');
     expect(res.status).toBe(404);
