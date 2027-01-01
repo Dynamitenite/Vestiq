@@ -171,13 +171,15 @@ All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at`
   - In-store / transfer available = `on_hand - reserved`
 - `stock_movements` (append-only ledger) – variant_id, store_id, type, `on_hand_delta`, `reserved_delta`, `on_hand_after`, `reserved_after`, reason, reference_type, reference_id, actor_user_id, created_at
   - Types: `OPENING`, `RECEIPT`, `ADJUSTMENT`, `RESERVE`, `RELEASE`, `SALE`, `TRANSFER_OUT`, `TRANSFER_IN`, `RETURN_RESTOCK`, `RTO_RESTOCK`, `COUNT_CORRECTION`
+  - Reference types: `ORDER`, `SHIPMENT`, `RETURN`, `STOCK_RECEIPT`, `STOCK_TRANSFER`, `STOCK_COUNT`. `reference_id` can point at any of these tables, so it has no foreign key.
+  - `ADJUSTMENT` rows must have a reason.
   - A trigger rejects UPDATE and DELETE.
   - Invariant: for every (variant, store), `on_hand = SUM(on_hand_delta)` and `reserved = SUM(reserved_delta)`.
 - `suppliers` – name, contact, is_active (simple master list; there are no purchase orders in v1)
 - `stock_receipts`, `stock_receipt_lines` – store_id, supplier_id, reference (supplier invoice / delivery note no.), received_by, received_at, variant_id, quantity (US-18). Each line produces a `RECEIPT` ledger row.
 - `stock_transfers`, `stock_transfer_lines` – from_store, to_store, status, quantities requested / dispatched / received
-- `stock_counts`, `stock_count_lines` – variant_id, counted_qty, `expected_qty_at_entry`, entered_at
-- `low_stock_alerts` – variant_id, store_id, status (`OPEN` | `CLEARED`)
+- `stock_counts`, `stock_count_lines` – store_id, status (`OPEN` | `APPROVED` | `CANCELLED`), created_by, approved_by, approved_at, variant_id, counted_qty, `expected_qty_at_entry`, entered_at
+- `low_stock_alerts` – variant_id, store_id, status (`OPEN` | `CLEARED`), cleared_at; at most one open alert per variant and store
 
 ### Orders
 - `carts`, `cart_items` – customer_id, variant_id, quantity. **Carts never reserve stock.**
