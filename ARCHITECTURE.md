@@ -142,12 +142,15 @@ storeflow/
 
 ## 5. Data model
 
-All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at`. Money is integer minor units (paise). Timestamps are `timestamptz` (UTC); reports convert to the retailer's timezone.
+All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at`. Money is integer minor units (paise). Timestamps are `timestamptz` (UTC); reports convert to the retailer's timezone. Role, type and status columns are `text` with a CHECK list built from `packages/shared/src/enums.ts`, not Postgres enums.
+
+**Links between tenant tables use composite foreign keys** on `(retailer_id, <other>_id)`, pointing at a unique `(retailer_id, id)` on the parent. The database itself then rejects a row that points at another retailer's row. Use the `tenantKey` and `tenantFk` helpers in `apps/api/src/db/schema/columns.ts` for every new table.
 
 ### Identity and stores
-- `retailers` – name, timezone (default `Asia/Kolkata`), `allow_split_shipments` (default false)
-- `users` – email (unique per retailer), password_hash, role, is_active
+- `retailers` – name, timezone (default `Asia/Kolkata`), `allow_split_shipments` (default false), `next_order_number` (default 1; see Rule 1 for when to take it)
+- `users` – email (unique per retailer, stored in lower case), password_hash, name, phone (optional), role, is_active
 - `sessions` – user_id, token_hash, expires_at, revoked_at
+- `password_reset_tokens` – user_id, token_hash, expires_at, used_at (US-03; single use)
 - `invitations` – email, role, store_ids, token_hash, expires_at, accepted_at
 - `user_store_assignments` – user_id, store_id
 - `stores` – name, code, type (`STORE` | `WAREHOUSE`), address, pincode, lat, lng, is_active, can_ship, can_pickup
@@ -178,7 +181,8 @@ All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at`
 
 ### Orders
 - `carts`, `cart_items` – customer_id, variant_id, quantity. **Carts never reserve stock.**
-- `orders` – order_number (per-retailer sequence), customer_id (nullable for walk-in), channel (`WEB` | `POS`), fulfilment_type (`DELIVERY` | `PICKUP`), status, delivery_address (jsonb snapshot), delivery_pincode, pickup_store_id, totals, `idempotency_key`, `request_hash`
+- `customer_addresses` – customer_id and the saved delivery address (US-32). Orders copy the address, so later edits do not change old orders.
+- `orders` – order_number (from `retailers.next_order_number`, unique per retailer; null only inside the checkout transaction), customer_id (nullable for walk-in), channel (`WEB` | `POS`), fulfilment_type (`DELIVERY` | `PICKUP`), status, delivery_address (jsonb snapshot), delivery_pincode, pickup_store_id, totals, `idempotency_key`, `request_hash`
   - Unique (retailer_id, idempotency_key)
 - `order_lines` – order_id, variant_id, sku, name, size, colour, quantity, unit_price_minor (all snapshots)
 - `order_events` – order_id, shipment_id (nullable), event, from_status, to_status, actor, note
@@ -230,8 +234,11 @@ BEGIN
     -> ROLLBACK, respond 409 INSUFFICIENT_STOCK with the lines that are short
   insert shipment(s), order_events
   status = CONFIRMED; enqueue jobs in this transaction
+  take the order number and set it on the order (last step before COMMIT)
 COMMIT
 ```
+
+- **Take the order number as late as possible.** `UPDATE retailers SET next_order_number = next_order_number + 1 ... RETURNING` locks the retailer's row until COMMIT, so every other checkout of that retailer waits from that point. The order is therefore inserted with `order_number` null and gets its number as the last step, after stock is reserved. A rolled-back checkout also rolls back the counter, so numbers have no gaps.
 
 - The customer is never charged for an order that has no reservation. Checkout fails cleanly instead.
 - The ATP read only ranks stores. The conditional UPDATE is the only thing that decides.
@@ -279,7 +286,7 @@ Each count line stores `expected_qty_at_entry` (system `on_hand` when the line w
 Staff create an order with `channel = POS`, `fulfilment_type = PICKUP`, the store fixed to their own, customer optional. It reserves without safety stock and is immediately completed with a `SALE`. Implemented as `POST /pos/orders` over US-33 and US-55.
 
 ### Rule 9: Tenant isolation
-`retailer_id` always comes from the session. A repository helper adds it to every query, and an integration test checks that one retailer cannot read or write another's data. Postgres Row Level Security is a Stage 3 hardening step; if added, the app connects as a non-owner role and tables use `FORCE ROW LEVEL SECURITY`.
+`retailer_id` always comes from the session. A repository helper adds it to every query, composite foreign keys (section 5) stop rows of different retailers from being linked, and an integration test checks that one retailer cannot read or write another's data. Postgres Row Level Security is a Stage 3 hardening step; if added, the app connects as a non-owner role and tables use `FORCE ROW LEVEL SECURITY`.
 
 ---
 
@@ -388,7 +395,7 @@ Pagination `?page=&pageSize=` returning `{ items, total }`. OpenAPI served at `/
 | Place / cancel / track own orders and returns | n/a | n/a | n/a | yes |
 | Reports and audit | all | own stores | no | no |
 
-**Controls:** argon2id; sessions stored hashed and revocable; rate limits on login, password reset and checkout; same-origin cookies plus an Origin check on mutating requests; Zod on every input; parameterised queries only; CSV import limited by size and row count with a per-row error report; secrets only in environment variables; no PII in logs; Dependabot and `pnpm audit` in CI.
+**Controls:** argon2id; session, password reset and invitation tokens stored only as hashes; sessions revocable; rate limits on login, password reset and checkout; same-origin cookies plus an Origin check on mutating requests; Zod on every input; parameterised queries only; CSV import limited by size and row count with a per-row error report; secrets only in environment variables; no PII in logs; Dependabot and `pnpm audit` in CI.
 
 ---
 
