@@ -10,6 +10,7 @@ beforeAll(async () => {
   app = await createApp(
     loadEnv({
       NODE_ENV: 'test',
+      LOG_LEVEL: 'fatal',
       DATABASE_URL: 'postgres://u:p@127.0.0.1:1/unused', // nothing listens on port 1
       SESSION_SECRET: 'x'.repeat(32),
       GIT_SHA: 'abc123',

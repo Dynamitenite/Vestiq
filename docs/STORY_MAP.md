@@ -120,7 +120,7 @@ Issue numbers were read from the GitHub Project board on 2026-12-16; verify befo
 | F-02 | Drizzle baseline schema and migrations for all tables in `ARCHITECTURE.md` section 5 (reviewed by all three before migrations are merged) | Dynamitenite | Stage 1 stories |
 | F-03 | Auth skeleton: users, sessions, argon2id, session cookie, role guard, permission map, tenant context | Dynamitenite (with US-01) | US-02, 03, 05, 06 |
 | F-04 | Shared helpers: transaction + retry helper, idempotency helper, error shape, request id logging, repository helper that adds `retailer_id` | Dynamitenite | US-33, 42 |
-| F-05 | Seed script: 1 retailer, 1 warehouse, 5 Bangalore stores, ~200 fashion products, ~2,000 variants, uneven stock, pincodes | priyadharsinee275 | demo, tests |
+| F-05 | Seed script: 1 retailer, 1 warehouse, 5 Coimbatore stores (RS Puram, Gandhipuram, Peelamedu, Saibaba Colony, Singanallur), ~200 fashion products, ~2,000 variants, uneven stock, pincodes | priyadharsinee275 | demo, tests |
 | F-06 | `InventoryService` core: reserve, release, commitSale, receive, adjust, transferOut, transferIn, restock + ledger + CHECK constraints + trigger | Dynamitenite | US-17..27, 33, 42, 49, 53, 55, 67 |
 | F-07 | `allocateAndReserve(tx, order)` contract (US-40, 41, 42) | Dynamitenite | US-33 |
 | F-08 | `placeOrder` (US-33) and `POST /pos/orders` walk-in sale (Rule 8) | Mahalingam-S | Stage 1 demo |

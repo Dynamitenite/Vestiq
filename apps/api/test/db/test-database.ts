@@ -56,13 +56,13 @@ export async function createShop(db: Database) {
     .insert(stores)
     .values({
       retailerId,
-      name: 'Indiranagar',
-      code: 'IND',
+      name: 'RS Puram',
+      code: 'RSP',
       type: 'STORE',
-      address: '100 Feet Road',
-      pincode: '560038',
-      lat: 12.97,
-      lng: 77.64,
+      address: 'DB Road',
+      pincode: '641002',
+      lat: 11.01,
+      lng: 76.95,
     })
     .returning();
   const [category] = await db.insert(categories).values({ retailerId, name: 'Shirts' }).returning();

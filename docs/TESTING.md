@@ -21,6 +21,10 @@ To write a database test, use the helpers in `apps/api/test/db/test-database.ts`
 - `createShop(db)` adds a retailer with a customer, a store and a variant.
 - `expectRejected(write, { constraint })` passes only if Postgres refused the write for that reason.
 
+To test a controller or guard without the whole app, give `buildApp(TestModule, 'fatal')` from `apps/api/src/create-app.ts` a small module of your own. It has the same error shape and logging as the real API. See `apps/api/test/errors.test.ts`.
+
+To test that a stock change is safe when requests arrive together, run them with `Promise.all`. See `transaction.test.ts` (a real deadlock) and `idempotency.test.ts` (20 parallel repeats) in `apps/api/test/db/`.
+
 ## UI tests (Playwright)
 One time per machine:
 ```bash

@@ -4,28 +4,30 @@ Living status file. Update it at the end of every story or foundation task (it i
 
 ## Snapshot (update this block each time)
 - **Date:** 2027-01-01
-- **Phase:** Stage 0 (foundation) in progress; F-01 merged; F-02 pull request open, waiting for review by all three developers.
-- **Repo state:** monorepo skeleton with web, API, worker and local Postgres, all 37 tables with migrations and triggers, `/ready`, and database tests. No business logic yet.
+- **Phase:** Stage 0 (foundation) in progress; F-01 and F-02 merged; F-04 pull request open, waiting for review.
+- **Repo state:** monorepo skeleton with web, API, worker and local Postgres, all 37 tables with migrations and triggers, `/ready`, database tests, and the shared helpers in `apps/api/src/common/`. No business logic yet.
 - **Board state (GitHub Project):** US-01, 02, 03, 04, 05, 06, 07, 08, 09, 10 (Epic 1) are In Progress, still assigned round-robin; the other 65 are To do. The target division in `docs/STORY_MAP.md` has not yet been applied to the board.
 - **Blockers / decisions pending:** see "Open questions" in `docs/PROJECT_CONTEXT.md`.
 
 ## Next actions (in order)
 1. Reassign GitHub issues to match `docs/STORY_MAP.md` (Epic 1 stories in progress stay with current owners).
 2. Create GitHub issues for foundation tasks F-01 to F-12.
-3. Dynamitenite: F-01, F-02, F-04 (monorepo, baseline schema, shared helpers), then F-03 auth skeleton with US-01, then F-06 and F-07. All three review the schema (F-02) before migrations merge. priyadharsinee275: F-05 seed, F-09 shipment state table, F-10 job runner, F-12 DevOps Tier 1, in parallel.
+3. Dynamitenite: F-03 auth skeleton with US-01, then F-06 and F-07 (F-01 and F-02 are merged, F-04 is in review). priyadharsinee275: F-05 seed, F-09 shipment state table, F-10 job runner, F-12 DevOps Tier 1, in parallel.
 4. Stage 1 (26 stories) as one thin end-to-end slice. Merge order for checkout: F-06, then US-40/41/42 as `allocateAndReserve` (F-07), then US-33.
 5. DevOps Tier 1 running on staging by the end of Stage 1. The course requires the full toolchain (Terraform, Ansible, Docker, Kubernetes, Argo CD, GitHub Template Repos), so tiers 2 to 4 are mandatory, not stretch; plan them from Stage 1 onward.
 
 ## Stage tracker
 | Stage | Stories | Status |
 |---|---|---|
-| 0 Foundation | F-01 to F-12 | In progress (F-01 done, F-02 in review) |
+| 0 Foundation | F-01 to F-12 | In progress (F-01 and F-02 done, F-04 in review) |
 | 1 One delivery order end to end | 26 | Epic 1 partly in progress |
 | 2 Pickup, transfers, exceptions, returns | 29 | Not started |
 | 3 Polish | 20 | Not started |
 
 ## Log
 Format: `YYYY-MM-DD | who | US-xx or F-xx | what | PR link | notes for the next person`
+
+- 2027-01-01 | Dynamitenite | F-04 | Shared helpers in `apps/api/src/common/`: one error shape, request id logging, `withTransaction`, `idempotent`, `tenantDb`; 49 new tests | https://github.com/Dynamitenite/StoreFlow/pull/3 | **Everyone:** throw `AppError` for errors the caller should see, and add new codes in `packages/shared/src/errors.ts`. Use `tenantDb` for every query; plain `db.select()` sees all retailers. Code inside `withTransaction` can run more than once, so it must only touch the database. Log the error itself, not `error.message`, which can hold customer data. API logs are now JSON lines. **F-03:** take `retailerId` for `tenantDb` from the session. **F-07:** rethrow when `isRetryable(error)` is true. **F-08:** orders keep their own key, so use `hashRequest` (include the user id), not `idempotent`. **F-10:** expired rows in `idempotency_keys` need a cleanup job.
 
 - 2027-01-01 | Dynamitenite | F-02 | All 37 tables (`apps/api/src/db/schema/`), baseline and trigger migrations, shared database client, `/ready`, 18 tests on real Postgres | https://github.com/Dynamitenite/StoreFlow/pull/2 | **Everyone:** run `pnpm install` and `pnpm db:migrate`; `pnpm test` now needs Docker. Link tables with `tenantKey` and `tenantFk`. Read "Checks the code must make" in `ARCHITECTURE.md` section 5 (US-63, US-69, F-07). Emails are stored in lower case. **F-05:** history tables cannot be emptied, so reset by recreating the database. **F-08:** take the order number as the last step of checkout. **F-10, US-03, US-05:** no raw reset or invitation links in job data.
 

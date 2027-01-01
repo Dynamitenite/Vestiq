@@ -41,6 +41,7 @@ Later the team wrote a 75-story backlog in six epics (see `docs/STORY_MAP.md`). 
 | 2027-01-01 | `products.style_code` is required and unique per retailer | The SKU pattern `SHIRT123-BLU-M` needs a product code and section 5 had none |
 | 2027-01-01 | A deferred trigger rejects orders that reach COMMIT without an order number | `order_number` must allow null during checkout, so a plain NOT NULL cannot guard it |
 | 2027-01-01 | `order_events` and `audit_log` are append-only, like `stock_movements` | History that can be edited proves nothing |
+| 2027-01-01 | The sample stores are in Coimbatore (RS Puram, Gandhipuram, Peelamedu, Saibaba Colony, Singanallur, plus one warehouse), not Bangalore | Team decision. Applies to seed data (F-05), demos and the report |
 
 ## Course toolchain requirement
 The course brief (screenshot supplied by the team, 2026-12-16) says: "Application 7-13: Please repeat applications 1-6 with Toolchain: Backstage (or GitHub Template Repos) · Terraform · Ansible · Docker · Kubernetes · Argo CD." So the DevOps toolchain is a **required deliverable**, not a stretch goal. Unclear from the screenshot alone: what applications 1 to 6 are, whether StoreFlow is one of them, and how many applications the team must deliver. See open questions.
@@ -60,7 +61,7 @@ Work is submitted for evaluation as a **pull request link** in a GitHub organiza
 - Final GitHub reassignment of stories to the three tracks (board may still show the old round-robin).
 
 ## Facts about the retailer model (use in seed data, demos, report)
-Bangalore-based fictional retailer: 1 warehouse, 5 stores, about 200 products (shirts, t-shirts, jeans, dresses, footwear), 4 to 6 sizes and 2 to 4 colours each (about 2,000 variants). Stock is deliberately uneven so size gaps, transfers, reallocation and low-stock alerts appear naturally in demos.
+Coimbatore-based fictional retailer: 1 warehouse, 5 stores (RS Puram, Gandhipuram, Peelamedu, Saibaba Colony, Singanallur), about 200 products (shirts, t-shirts, jeans, dresses, footwear), 4 to 6 sizes and 2 to 4 colours each (about 2,000 variants). Stock is deliberately uneven so size gaps, transfers, reallocation and low-stock alerts appear naturally in demos.
 
 - 2026-12-17 (superseded on 2026-12-24): Selenium IDE is required for UI testing by the course. It replaces Playwright. Tests live in `tests/selenium/*.side`; UI elements carry `data-testid`.
 

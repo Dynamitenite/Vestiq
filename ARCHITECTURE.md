@@ -224,7 +224,7 @@ The database cannot check these, because each one compares rows in different tab
 - **Stock grid (US-20):** stock is shown as a size × store grid for each colour, the way store staff think about it. This one query and screen is the core of the demo.
 - **Pricing:** MRP and selling price are both stored; the discount shown to customers is derived, never stored.
 - **Returns (US-63 to US-67):** reasons include `SIZE_TOO_SMALL`, `SIZE_TOO_LARGE`, `NOT_AS_PICTURED`, `DEFECTIVE`, `OTHER`. A size exchange is handled as a return plus a new order for the other size, with no new story needed; the size reasons feed the fulfilment and sales reports.
-- **Seed data:** about 200 products across shirts, t-shirts, jeans, dresses and footwear, each with 4 to 6 sizes and 2 to 4 colours (roughly 2,000 variants), spread unevenly over 1 warehouse and 5 stores in Bangalore so that size gaps, transfers and reallocation show up naturally in the demo.
+- **Seed data:** about 200 products across shirts, t-shirts, jeans, dresses and footwear, each with 4 to 6 sizes and 2 to 4 colours (roughly 2,000 variants), spread unevenly over 1 warehouse and 5 stores in Coimbatore (RS Puram, Gandhipuram, Peelamedu, Saibaba Colony, Singanallur) so that size gaps, transfers and reallocation show up naturally in the demo.
 
 ---
 
@@ -256,7 +256,8 @@ COMMIT
 
 - The customer is never charged for an order that has no reservation. Checkout fails cleanly instead.
 - The ATP read only ranks stores. The conditional UPDATE is the only thing that decides.
-- The transaction is wrapped in a retry helper: on deadlock (`40P01`) or serialization failure (`40001`) it retries up to 3 times with jitter.
+- The transaction is wrapped in a retry helper (`withTransaction`): on deadlock (`40P01`) or serialization failure (`40001`) it starts again after a short random wait, at most 3 attempts in total. If all 3 fail, the API returns 503 `SERVICE_BUSY`.
+- The savepoint loop must rethrow an error if `isRetryable(error)` is true. Otherwise a deadlock would look like a store without stock.
 
 ### Rule 2: Reservation is one conditional UPDATE
 
@@ -276,7 +277,7 @@ RETURNING on_hand, reserved;
 
 ### Rule 4: Idempotency
 - `POST /orders` and `POST /pos/orders` require `Idempotency-Key`. Same key and same body returns the original response; same key with a different body returns 422.
-- Receive, adjust, transfer dispatch/receive, restock and refund use the `idempotency_keys` table.
+- Receive, adjust, transfer dispatch/receive, restock and refund use the `idempotency_keys` table through the `idempotent` helper. A key belongs to one user and can be used again after 24 hours. If the work fails, the key is rolled back too, so the caller can try again.
 - Job handlers check current state before acting, so a job that runs twice does nothing the second time.
 
 ### Rule 5: Every reservation has an exit
@@ -300,7 +301,7 @@ Each count line stores `expected_qty_at_entry` (system `on_hand` when the line w
 Staff create an order with `channel = POS`, `fulfilment_type = PICKUP`, the store fixed to their own, customer optional. It reserves without safety stock and is immediately completed with a `SALE`. Implemented as `POST /pos/orders` over US-33 and US-55.
 
 ### Rule 9: Tenant isolation
-`retailer_id` always comes from the session. A repository helper adds it to every query, composite foreign keys (section 5) stop rows of different retailers from being linked, and an integration test checks that one retailer cannot read or write another's data. Postgres Row Level Security is a Stage 3 hardening step; if added, the app connects as a non-owner role and tables use `FORCE ROW LEVEL SECURITY`.
+`retailer_id` always comes from the session. A repository helper (`tenantDb`) adds it to every query, composite foreign keys (section 5) stop rows of different retailers from being linked, and an integration test checks that one retailer cannot read or write another's data. Postgres Row Level Security is a Stage 3 hardening step; if added, the app connects as a non-owner role and tables use `FORCE ROW LEVEL SECURITY`.
 
 ---
 
@@ -376,6 +377,7 @@ Handlers are idempotent, retry with backoff, and land in a dead-letter queue aft
 
 REST over JSON under `/api/v1`. One error shape:
 `{ "error": { "code": "INSUFFICIENT_STOCK", "message": "...", "details": {...}, "requestId": "..." } }`.
+The codes and their HTTP statuses are in `packages/shared/src/errors.ts`; services throw `AppError` with one of them. `requestId` is also in the `x-request-id` response header and on every log line of the request.
 Pagination `?page=&pageSize=` returning `{ items, total }`. OpenAPI served at `/api/docs`.
 
 | Module | Representative endpoints | Stories |
