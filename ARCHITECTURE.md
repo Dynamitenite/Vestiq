@@ -142,7 +142,7 @@ storeflow/
 
 ## 5. Data model
 
-All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at` (history tables `stock_movements` and `order_events` have no `updated_at`, because their rows never change). Money is integer minor units (paise). Timestamps are `timestamptz` (UTC); reports convert to the retailer's timezone. Role, type and status columns are `text` with a CHECK list built from `packages/shared/src/enums.ts`, not Postgres enums.
+All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at` (history tables `stock_movements`, `order_events` and `audit_log` have no `updated_at`, because their rows never change). Money is integer minor units (paise). Timestamps are `timestamptz` (UTC); reports convert to the retailer's timezone. Role, type and status columns are `text` with a CHECK list built from `packages/shared/src/enums.ts`, not Postgres enums.
 
 **Links between tenant tables use composite foreign keys** on `(retailer_id, <other>_id)`, pointing at a unique `(retailer_id, id)` on the parent. The database itself then rejects a row that points at another retailer's row. Use the `tenantKey` and `tenantFk` helpers in `apps/api/src/db/schema/columns.ts` for every new table.
 
@@ -173,7 +173,7 @@ All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at`
   - Types: `OPENING`, `RECEIPT`, `ADJUSTMENT`, `RESERVE`, `RELEASE`, `SALE`, `TRANSFER_OUT`, `TRANSFER_IN`, `RETURN_RESTOCK`, `RTO_RESTOCK`, `COUNT_CORRECTION`
   - Reference types: `ORDER`, `SHIPMENT`, `RETURN`, `STOCK_RECEIPT`, `STOCK_TRANSFER`, `STOCK_COUNT`. `reference_id` can point at any of these tables, so it has no foreign key.
   - `ADJUSTMENT` rows must have a reason.
-  - A trigger rejects UPDATE and DELETE.
+  - A trigger rejects UPDATE, DELETE and TRUNCATE. The same trigger protects `order_events` and `audit_log`. To reset a development database, recreate it; these tables cannot be emptied.
   - Invariant: for every (variant, store), `on_hand = SUM(on_hand_delta)` and `reserved = SUM(reserved_delta)`.
 - `suppliers` – name, contact, is_active (simple master list; there are no purchase orders in v1)
 - `stock_receipts`, `stock_receipt_lines` – store_id, supplier_id, reference (supplier invoice / delivery note no.), received_by, received_at, variant_id, quantity (US-18). Each line produces a `RECEIPT` ledger row.
@@ -213,9 +213,9 @@ The database cannot check these, because each one compares rows in different tab
 | A refund is never more than the returned items cost: the sum of returned quantity x `order_lines.unit_price_minor`. | US-69 |
 
 ### Platform
-- `idempotency_keys` – key, scope, request_hash, response, expires_at (for stock-moving endpoints other than order creation)
-- `audit_log` – actor, action, entity, entity_id, before, after (roles, prices, store status, settings)
-- `notifications` – recipient, channel, template, status, sent_at
+- `idempotency_keys` – key, scope, request_hash, response, expires_at; unique (retailer_id, scope, key) (for stock-moving endpoints other than order creation)
+- `audit_log` – actor, action, entity, entity_id, before, after (roles, prices, store status, settings). Store only the changed fields, never password or token hashes.
+- `notifications` – recipient (email or phone), channel (`EMAIL` | `SMS`), template, dedupe_key, status (`PENDING` | `SENT` | `FAILED`), sent_at. Unique (retailer_id, channel, dedupe_key), so a job that runs twice cannot create the same message twice. The message text is not stored, because it can contain a reset or invitation link.
 - pg-boss creates its own `pgboss` schema for jobs.
 
 ### Fashion specifics
@@ -365,6 +365,8 @@ Side effects that need not be atomic with the business change run as pg-boss job
 | `low-stock.evaluate` | Any movement that lowers on_hand or raises reserved (US-22) |
 | `ledger.verify` (nightly) | Rule 3 |
 | `courier.create-shipment` (simulated tracking number) | US-52, US-58 |
+
+**Never put a raw reset or invitation link, or its token, in job data.** pg-boss saves job data in the database, so that would break the rule of storing only token hashes (section 11). The job carries only an id; the handler creates the token, saves its hash and sends the link. A retry creates a new token and replaces the old hash.
 
 Handlers are idempotent, retry with backoff, and land in a dead-letter queue after 5 failures, which is logged and sent to Sentry. Adapters (`NotificationChannel`, `CourierGateway`) are interfaces with simulated implementations chosen by config.
 

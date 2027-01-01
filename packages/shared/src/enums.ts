@@ -105,3 +105,9 @@ export type ReturnCondition = (typeof RETURN_CONDITIONS)[number];
 /** What staff decided. No money moves through StoreFlow. */
 export const REFUND_OUTCOMES = ['REFUNDED', 'NOT_REFUNDED'] as const;
 export type RefundOutcome = (typeof REFUND_OUTCOMES)[number];
+
+export const NOTIFICATION_CHANNELS = ['EMAIL', 'SMS'] as const;
+export type NotificationChannelType = (typeof NOTIFICATION_CHANNELS)[number];
+
+export const NOTIFICATION_STATUSES = ['PENDING', 'SENT', 'FAILED'] as const;
+export type NotificationStatus = (typeof NOTIFICATION_STATUSES)[number];
