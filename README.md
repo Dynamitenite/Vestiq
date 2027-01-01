@@ -33,7 +33,7 @@ Show the link again later with `gh pr view --web`, or list all with `gh pr list`
 ## Setup
 Needs Node 26, pnpm 12 and Docker.
 ```bash
-git clone <repo-url> && cd StoreFlow
+git clone <repo-url> && cd Vestiq
 # local setup (not committed): install the commit-msg hook into .git/hooks/
 cp .env.example .env                     # then set SESSION_SECRET
 pnpm install

@@ -43,6 +43,7 @@ Later the team wrote a 75-story backlog in six epics (see `docs/STORY_MAP.md`). 
 | 2027-01-01 | `order_events` and `audit_log` are append-only, like `stock_movements` | History that can be edited proves nothing |
 | 2027-01-01 | The sample stores are in Coimbatore (RS Puram, Gandhipuram, Peelamedu, Saibaba Colony, Singanallur, plus one warehouse), not Bangalore | Team decision. Applies to seed data (F-05), demos and the report |
 | 2027-01-01 | App renamed from StoreFlow to Vestiq (official title included). The GitHub repo and folder keep the old name | Team decision |
+| 2027-01-02 | The GitHub repo and local folder are now named Vestiq too. Older log entries keep the old name and URLs | Team decision |
 
 ## Course toolchain requirement
 The course brief (screenshot supplied by the team, 2026-12-16) says: "Application 7-13: Please repeat applications 1-6 with Toolchain: Backstage (or GitHub Template Repos) · Terraform · Ansible · Docker · Kubernetes · Argo CD." So the DevOps toolchain is a **required deliverable**, not a stretch goal. Unclear from the screenshot alone: what applications 1 to 6 are, whether Vestiq is one of them, and how many applications the team must deliver. See open questions.

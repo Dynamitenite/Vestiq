@@ -83,7 +83,7 @@ This document is the source of truth for design decisions. If code and this docu
 ## 4. Repository layout
 
 ```
-StoreFlow/
+Vestiq/
   apps/
     api/
       src/
