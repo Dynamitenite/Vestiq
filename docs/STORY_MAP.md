@@ -21,7 +21,7 @@ Issue numbers were read from the GitHub Project board on 2026-12-16; verify befo
 | US-01 | User Login | Dynamitenite | iam | 1 | #116 | Session cookie auth (argon2id). Owns the auth skeleton (F-03) that US-02/03/05/06 build on. |
 | US-02 | Customer Registration | priyadharsinee275 | iam | 1 | #117 | Customer role only; uses the F-03 skeleton. |
 | US-03 | Reset Forgotten Password | Mahalingam-S | iam | 3 | #118 | Reset token stored hashed, single use, expiry. Email via notification adapter. |
-| US-04 | Manage My Profile | Dynamitenite | iam | 3 | #120 |  |
+| US-04 | Manage My Profile | Dynamitenite | iam | 3 | #120 | Customers change their own name and phone. Email is the sign-in name and cannot be changed. |
 | US-05 | Invite Staff Members | priyadharsinee275 | iam | 2 | #157 | Invitation token hashed with expiry; role + store ids stored on the invitation. |
 | US-06 | Manage User Roles | Mahalingam-S | iam | 1 | #122 | Roles: ADMIN, STORE_MANAGER, STORE_STAFF, CUSTOMER. Writes audit_log. |
 | US-07 | Assign Staff to Stores | Dynamitenite | stores | 1 | #123 | user_store_assignments; store-scoped roles only act on assigned stores. |
