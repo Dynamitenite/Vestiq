@@ -1,4 +1,4 @@
-import { loadEnv, loadRootEnv } from '@storeflow/shared';
+import { loadEnv, loadRootEnv } from '@vestiq/shared';
 
 // Same codebase as the API, but its own process, so slow jobs never block requests.
 loadRootEnv();

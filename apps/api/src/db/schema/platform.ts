@@ -1,4 +1,4 @@
-import { NOTIFICATION_CHANNELS, NOTIFICATION_STATUSES } from '@storeflow/shared';
+import { NOTIFICATION_CHANNELS, NOTIFICATION_STATUSES } from '@vestiq/shared';
 import { sql } from 'drizzle-orm';
 import { check, index, jsonb, pgTable, text, unique, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, id, oneOf, tenantFk, timestamptz, updatedAt } from './columns.js';

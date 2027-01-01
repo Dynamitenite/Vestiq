@@ -1,4 +1,4 @@
-import { STORE_TYPES, USER_ROLES } from '@storeflow/shared';
+import { STORE_TYPES, USER_ROLES } from '@vestiq/shared';
 import { sql } from 'drizzle-orm';
 import {
   boolean,

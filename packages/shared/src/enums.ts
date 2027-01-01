@@ -102,7 +102,7 @@ export type ReturnReason = (typeof RETURN_REASONS)[number];
 export const RETURN_CONDITIONS = ['RESTOCKABLE', 'DAMAGED'] as const;
 export type ReturnCondition = (typeof RETURN_CONDITIONS)[number];
 
-/** What staff decided. No money moves through StoreFlow. */
+/** What staff decided. No money moves through Vestiq. */
 export const REFUND_OUTCOMES = ['REFUNDED', 'NOT_REFUNDED'] as const;
 export type RefundOutcome = (typeof REFUND_OUTCOMES)[number];
 

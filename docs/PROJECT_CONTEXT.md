@@ -3,7 +3,7 @@
 Why this exists, who is on it, what was decided and why. Read this when you need the reasoning, not just the rules. Add a line to the decision log whenever a decision changes.
 
 ## The project
-- **Official title:** Team-08: StoreFlow: Unified System for Multi-Store Inventory, Stock Transfers, Order Management & Fulfillment for Multi-Location Fashion Retailers
+- **Official title:** Team-08: Vestiq: Unified System for Multi-Store Inventory, Stock Transfers, Order Management & Fulfillment for Multi-Location Fashion Retailers
 - **Type:** college project, Amrita School of Engineering (Amrita Vishwa Vidyapeetham). Must be demo-able and defensible in a viva, and built to production standards (the team wants it "industry ready").
 - **Team (3):** Dynamitenite, Mahalingam-S, priyadharsinee275 (GitHub handles). Aakaash is one of the three; ask who is speaking at the start of each session.
 - **Deadline, mandated stack, marking rubric:** not yet provided. If the user shares them, record them here and revisit the stack and the DevOps tiers.
@@ -42,17 +42,19 @@ Later the team wrote a 75-story backlog in six epics (see `docs/STORY_MAP.md`). 
 | 2027-01-01 | A deferred trigger rejects orders that reach COMMIT without an order number | `order_number` must allow null during checkout, so a plain NOT NULL cannot guard it |
 | 2027-01-01 | `order_events` and `audit_log` are append-only, like `stock_movements` | History that can be edited proves nothing |
 | 2027-01-01 | The sample stores are in Coimbatore (RS Puram, Gandhipuram, Peelamedu, Saibaba Colony, Singanallur, plus one warehouse), not Bangalore | Team decision. Applies to seed data (F-05), demos and the report |
+| 2027-01-01 | App renamed from StoreFlow to Vestiq (official title included). The GitHub repo and folder keep the old name | Team decision |
+| 2027-01-02 | The GitHub repo and local folder are now named Vestiq too. Older log entries keep the old name and URLs | Team decision |
 
 ## Course toolchain requirement
-The course brief (screenshot supplied by the team, 2026-12-16) says: "Application 7-13: Please repeat applications 1-6 with Toolchain: Backstage (or GitHub Template Repos) · Terraform · Ansible · Docker · Kubernetes · Argo CD." So the DevOps toolchain is a **required deliverable**, not a stretch goal. Unclear from the screenshot alone: what applications 1 to 6 are, whether StoreFlow is one of them, and how many applications the team must deliver. See open questions.
+The course brief (screenshot supplied by the team, 2026-12-16) says: "Application 7-13: Please repeat applications 1-6 with Toolchain: Backstage (or GitHub Template Repos) · Terraform · Ansible · Docker · Kubernetes · Argo CD." So the DevOps toolchain is a **required deliverable**, not a stretch goal. Unclear from the screenshot alone: what applications 1 to 6 are, whether Vestiq is one of them, and how many applications the team must deliver. See open questions.
 
 ## Evaluation process
 Work is submitted for evaluation as a **pull request link** in a GitHub organization repository (not a plain push to `main`). Developers (including Dynamitenite) were used to `git push`; they now work branch -> push -> pull request. The exact commands are in `AGENT_RULES.md` ("Pull request workflow and evaluation"). Details still to confirm: whether the evaluation repo is the team repo or a separate organization repo, whether PRs must stay open or be merged, and whether the evaluator needs each developer's own PR or one per team.
 
 ## Open questions
-- Course brief: what are "applications 1 to 6"? Is StoreFlow one of them? How many applications must the team deliver, and does each need its own repo or PR?
+- Course brief: what are "applications 1 to 6"? Is Vestiq one of them? How many applications must the team deliver, and does each need its own repo or PR?
 - Cloud provider for Terraform and the Kubernetes server (student credits on AWS, Azure or GCP?). Not decided; assumption until told otherwise: keep the docs provider-neutral.
-- Assumption made 2026-12-16: StoreFlow is the application to be built and deployed with the toolchain.
+- Assumption made 2026-12-16: Vestiq is the application to be built and deployed with the toolchain.
 - Evaluation repo: same as the team repo or a separate one in another GitHub organization? Do PRs stay open or get merged? If separate, how do the team's PRs get mirrored there (fork, or a second remote)?
 - Deadline, team's mandated tech stack, marking rubric, rules on AI tool use.
 - Cloud provider for the demo (credits available: AWS, Azure, GCP?). Only needed from DevOps Tier 2 or 3.

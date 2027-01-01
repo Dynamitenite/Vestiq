@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'StoreFlow',
+  title: 'Vestiq',
   description: 'Multi-store inventory, order management and fulfilment',
 };
 

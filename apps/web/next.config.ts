@@ -1,4 +1,4 @@
-import { loadRootEnv, loadWebEnv } from '@storeflow/shared';
+import { loadRootEnv, loadWebEnv } from '@vestiq/shared';
 import type { NextConfig } from 'next';
 
 // Next only reads .env from apps/web, so load the repo-root one first.

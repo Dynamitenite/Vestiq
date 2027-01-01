@@ -2,7 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 import type { LoggerService } from '@nestjs/common';
 import { FastifyAdapter } from '@nestjs/platform-fastify';
-import type { Env } from '@storeflow/shared';
+import type { Env } from '@vestiq/shared';
 import { describeError } from './errors.js';
 
 // Taken from Nest's own types, so that fastify does not have to be a direct dependency.

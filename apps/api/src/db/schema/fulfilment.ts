@@ -1,4 +1,4 @@
-import { SHIPMENT_STATUSES } from '@storeflow/shared';
+import { SHIPMENT_STATUSES } from '@vestiq/shared';
 import { sql } from 'drizzle-orm';
 import { check, index, integer, pgTable, text, unique, uuid } from 'drizzle-orm/pg-core';
 import { variants } from './catalog.js';

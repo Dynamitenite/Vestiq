@@ -1,4 +1,4 @@
-import { loadEnv, loadRootEnv } from '@storeflow/shared';
+import { loadEnv, loadRootEnv } from '@vestiq/shared';
 import { createApp } from './create-app.js';
 
 loadRootEnv();

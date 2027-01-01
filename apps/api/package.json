@@ -1,5 +1,5 @@
 {
-  "name": "@storeflow/api",
+  "name": "@vestiq/api",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -18,7 +18,7 @@
     "@nestjs/common": "12.8.0",
     "@nestjs/core": "12.8.0",
     "@nestjs/platform-fastify": "12.8.0",
-    "@storeflow/shared": "workspace:*",
+    "@vestiq/shared": "workspace:*",
     "drizzle-orm": "0.45.4",
     "pg": "8.23.1",
     "reflect-metadata": "0.2.2",

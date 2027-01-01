@@ -1,6 +1,6 @@
 # AGENT_RULES.md
 
-Team-08: StoreFlow: Unified System for Multi-Store Inventory, Stock Transfers, Order Management & Fulfillment for Multi-Location Fashion Retailers (apparel and footwear).
+Team-08: Vestiq: Unified System for Multi-Store Inventory, Stock Transfers, Order Management & Fulfillment for Multi-Location Fashion Retailers (apparel and footwear).
 
 College project that must also be built to industry standard. Three developers. This file is loaded automatically at the start of every session. Follow it exactly.
 

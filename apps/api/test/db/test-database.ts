@@ -31,7 +31,7 @@ export async function runAsAdmin(statement: string) {
  */
 export async function createTestDatabase({ migrated = true } = {}) {
   const name = `test_${randomUUID().replaceAll('-', '')}`;
-  await runAsAdmin(`create database ${name}${migrated ? ' template template_storeflow' : ''}`);
+  await runAsAdmin(`create database ${name}${migrated ? ' template template_vestiq' : ''}`);
   const url = new URL(inject('postgresUrl'));
   url.pathname = `/${name}`;
   const db = createDatabase(url.href);

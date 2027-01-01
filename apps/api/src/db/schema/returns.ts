@@ -3,7 +3,7 @@ import {
   RETURN_CONDITIONS,
   RETURN_REASONS,
   RETURN_STATUSES,
-} from '@storeflow/shared';
+} from '@vestiq/shared';
 import { sql } from 'drizzle-orm';
 import { check, index, integer, pgTable, text, unique, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, id, oneOf, tenantFk, tenantKey, timestamptz, updatedAt } from './columns.js';

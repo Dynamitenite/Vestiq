@@ -1,4 +1,4 @@
-import { FULFILMENT_TYPES, ORDER_CHANNELS, ORDER_STATUSES } from '@storeflow/shared';
+import { FULFILMENT_TYPES, ORDER_CHANNELS, ORDER_STATUSES } from '@vestiq/shared';
 import { sql } from 'drizzle-orm';
 import { check, index, integer, jsonb, pgTable, text, unique, uuid } from 'drizzle-orm/pg-core';
 import { variants } from './catalog.js';

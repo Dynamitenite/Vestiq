@@ -4,7 +4,7 @@ import {
   STOCK_MOVEMENT_TYPES,
   STOCK_REFERENCE_TYPES,
   STOCK_TRANSFER_STATUSES,
-} from '@storeflow/shared';
+} from '@vestiq/shared';
 import { sql } from 'drizzle-orm';
 import {
   boolean,

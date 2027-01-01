@@ -1,6 +1,6 @@
-# StoreFlow
+# Vestiq
 
-**Team-08: StoreFlow: Unified System for Multi-Store Inventory, Stock Transfers, Order Management & Fulfillment for Multi-Location Fashion Retailers**
+**Team-08: Vestiq: Unified System for Multi-Store Inventory, Stock Transfers, Order Management & Fulfillment for Multi-Location Fashion Retailers**
 
 One system where a fashion retailer sees stock for every store and warehouse, moves stock between locations, takes customer orders, routes each order to the best location without ever overselling, and tracks it through picking, packing, dispatch or pickup, delivery and returns.
 
@@ -33,7 +33,7 @@ Show the link again later with `gh pr view --web`, or list all with `gh pr list`
 ## Setup
 Needs Node 26, pnpm 12 and Docker.
 ```bash
-git clone <repo-url> && cd StoreFlow
+git clone <repo-url> && cd Vestiq
 # local setup (not committed): install the commit-msg hook into .git/hooks/
 cp .env.example .env                     # then set SESSION_SECRET
 pnpm install
