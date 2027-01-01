@@ -10,7 +10,7 @@ beforeAll(async () => {
   app = await createApp(
     loadEnv({
       NODE_ENV: 'test',
-      DATABASE_URL: 'postgres://u:p@localhost:5432/unused',
+      DATABASE_URL: 'postgres://u:p@127.0.0.1:1/unused', // nothing listens on port 1
       SESSION_SECRET: 'x'.repeat(32),
       GIT_SHA: 'abc123',
     }),
@@ -28,6 +28,12 @@ describe('api skeleton', () => {
     const res = await request(app.getHttpServer()).get('/health');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ status: 'ok' });
+  });
+
+  it('answers 503 on /ready when the database is unreachable, without details', async () => {
+    const res = await request(app.getHttpServer()).get('/ready');
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ status: 'unavailable' });
   });
 
   it('serves /api/v1/version with the commit', async () => {
