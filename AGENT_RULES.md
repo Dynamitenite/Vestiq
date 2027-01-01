@@ -11,7 +11,7 @@ College project that must also be built to industry standard. Three developers. 
 4. Confirm the local commit hook exists at `.git/hooks/commit-msg` (it is not committed; see the developer's local setup notes). Never commit a file that names an AI tool.
 
 ## Stack (details in docs/TECH_STACK.md)
-TypeScript pnpm monorepo. `apps/api` (NestJS + Fastify, Drizzle ORM, pg-boss; `main.ts` = API, `worker.ts` = jobs), `apps/web` (Next.js App Router, Tailwind, shadcn/ui, TanStack Query; rewrites `/api/*` to the API), `packages/shared` (Zod schemas and types). PostgreSQL 16 is the only datastore. Tests: Vitest, Supertest + Testcontainers, and **Selenium IDE** for UI end-to-end tests (course requirement; see "UI testing with Selenium IDE" below). Do not add Playwright.
+TypeScript pnpm monorepo. `apps/api` (NestJS + Fastify, Drizzle ORM, pg-boss; `main.ts` = API, `worker.ts` = jobs), `apps/web` (Next.js App Router, Tailwind, shadcn/ui, TanStack Query; rewrites `/api/*` to the API), `packages/shared` (Zod schemas and types). PostgreSQL 16 is the only datastore. Tests: Vitest, Supertest + Testcontainers, and **Playwright** for UI end-to-end tests (see "UI testing with Playwright" below). Do not add Selenium.
 The course requires this toolchain: Backstage (or GitHub Template Repos; the team chose GitHub Template Repos), Terraform, Ansible, Docker, Kubernetes, Argo CD. Treat all of them as required deliverables, not extras.
 Infra: `infra/terraform`, `infra/ansible`, `deploy/` (Kustomize base + overlays, Argo CD apps). Deployment is GitOps: change manifests in `deploy/` and let Argo CD sync; never `kubectl apply` by hand. Never commit plaintext secrets; use Sealed Secrets.
 
@@ -20,7 +20,7 @@ Infra: `infra/terraform`, `infra/ansible`, `deploy/` (Kustomize base + overlays,
 - `pnpm install`
 - `pnpm db:migrate` / `pnpm db:seed`
 - `pnpm dev` run web, API and worker
-- `pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm test:ui` (Selenium IDE `.side` tests)
+- `pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm test:ui` (Playwright tests)
 
 Run lint, typecheck and tests before saying a task is done. If a command does not exist yet, it is part of foundation work F-01; create it rather than skipping the check.
 
@@ -85,16 +85,16 @@ Dynamitenite = Track I (Inventory and Allocation). Mahalingam-S = Track II (Cata
 Payments of any kind, purchase orders, real courier or SMS integrations (use simulated adapters), GST/tax, multi-currency, native mobile apps.
 
 
-## UI testing with Selenium IDE
+## UI testing with Playwright
 
-Selenium IDE is mandatory for UI testing (course requirement, decided 2026-12-17). It replaces Playwright. API and stock logic are still tested with Vitest, Supertest and Testcontainers.
+Playwright is the UI testing tool (decided 2026-12-24; replaces the 2026-12-17 Selenium IDE decision). API and stock logic are still tested with Vitest, Supertest and Testcontainers.
 
-- Tests are Selenium IDE projects saved as `.side` files in `tests/selenium/`, one file per flow or story (for example `us-31-checkout.side`). Commit them with the story's PR.
-- A person records them in the Selenium IDE browser extension (Chrome or Firefox) against `http://localhost:3000`. The assistant cannot operate the extension, so it prepares the app and the test data; the developer records and saves the `.side` file.
-- Every interactive element in `apps/web` gets a stable `data-testid` attribute (kebab-case, for example `checkout-submit`, `cart-line-qty-input`). Selenium tests locate by `id=` or `css=[data-testid="..."]`, never by position or visible text.
-- `pnpm db:seed` must produce a deterministic dataset (known logins, SKUs and stock levels) so recorded tests replay the same way. Document the seed users in `docs/TESTING.md`.
-- Headless and CI runs use `selenium-side-runner` (`pnpm test:ui`, which runs `selenium-side-runner tests/selenium/*.side` against a running stack from `docker compose up`). Keep this job separate from the fast unit test job.
-- Each story with UI gets at least one happy-path `.side` test; the 3 required flows (delivery order to delivered, pickup, return) are mandatory.
+- Tests are TypeScript files in `tests/e2e/`, one file per flow or story (for example `us-31-checkout.spec.ts`). Commit them with the story's PR.
+- Tests run against `http://localhost:3000` (set as `baseURL` in `playwright.config.ts`). `playwright codegen` can record a first draft; add assertions before committing.
+- Every interactive element in `apps/web` gets a stable `data-testid` attribute (kebab-case, for example `checkout-submit`, `cart-line-qty-input`). Tests locate with `page.getByTestId(...)`, never by position.
+- `pnpm db:seed` must produce a deterministic dataset (known logins, SKUs and stock levels) so tests behave the same on every run. Document the seed users in `docs/TESTING.md`.
+- `pnpm test:ui` runs `playwright test` against a running stack from `docker compose up`, locally and in CI. Keep this job separate from the fast unit test job.
+- Each story with UI gets at least one happy-path test; the 3 required flows (delivery order to delivered, pickup, return) are mandatory.
 
 
 ## Learning mode (default for Dynamitenite)

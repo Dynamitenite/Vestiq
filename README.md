@@ -31,15 +31,22 @@ gh pr create --title "US-17: Stock adjustment" --body "Closes #<issue number>"  
 Show the link again later with `gh pr view --web`, or list all with `gh pr list`. If you cannot push to the evaluation repo, fork it (`gh repo fork ORG/REPO --clone`) and run `gh pr create --repo ORG/REPO --base main`.
 
 ## Setup
+Needs Node 26, pnpm 12 and Docker.
 ```bash
-git clone <repo-url> && cd storeflow
+git clone <repo-url> && cd StoreFlow
 # local setup (not committed): install the commit-msg hook into .git/hooks/
+cp .env.example .env                     # then set SESSION_SECRET
 pnpm install
-docker compose up -d                     # Postgres
-pnpm db:migrate && pnpm db:seed
+docker compose up -d                     # Postgres; wait until `docker compose ps` shows healthy
+pnpm db:migrate && pnpm db:seed          # no tables until F-02, no seed data until F-05
 pnpm dev                                 # web, api, worker
 ```
-(Commands exist once foundation task F-01 is done.)
+- Web: http://localhost:3000
+- API liveness: http://localhost:4000/health
+- API version through the web app: http://localhost:3000/api/v1/version
+
+All settings live in the single root `.env`; real environment variables override it.
+Checks: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:ui` (see `docs/TESTING.md`).
 
 ## Team
 | Developer | Track |
