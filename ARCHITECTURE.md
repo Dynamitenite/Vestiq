@@ -1,4 +1,4 @@
-# Team-08: StoreFlow: Unified System for Multi-Store Inventory, Stock Transfers, Order Management & Fulfillment for Multi-Location Fashion Retailers
+# Team-08: Vestiq: Unified System for Multi-Store Inventory, Stock Transfers, Order Management & Fulfillment for Multi-Location Fashion Retailers
 
 Architecture document.
 
@@ -83,7 +83,7 @@ This document is the source of truth for design decisions. If code and this docu
 ## 4. Repository layout
 
 ```
-storeflow/
+StoreFlow/
   apps/
     api/
       src/
@@ -115,7 +115,7 @@ storeflow/
     overlays/
       staging/
       production/
-    argocd/               app-of-apps: platform components + StoreFlow
+    argocd/               app-of-apps: platform components + Vestiq
   docs/
     PROJECT_CONTEXT.md     why the project exists, team, decisions and scope history
     TECH_STACK.md          every technology, version policy, and why
@@ -200,7 +200,7 @@ An order has one shipment unless the retailer allows splits. The order status is
 ### Returns
 - `returns` – order_id, status, reason, requested_by, receiving_store_id
 - `return_lines` – return_id, order_line_id, quantity, condition (`RESTOCKABLE` | `DAMAGED`), restocked_at
-- `refunds` – return_id (one per return), outcome (`REFUNDED` | `NOT_REFUNDED`), amount_minor (0 when not refunded), note, recorded_by (US-69 only records what staff decided, e.g. refunded in store or by cash; no money moves through StoreFlow)
+- `refunds` – return_id (one per return), outcome (`REFUNDED` | `NOT_REFUNDED`), amount_minor (0 when not refunded), note, recorded_by (US-69 only records what staff decided, e.g. refunded in store or by cash; no money moves through Vestiq)
 
 ### Checks the code must make
 The database cannot check these, because each one compares rows in different tables. The story that writes the row makes the check, inside the same transaction, and has a test for it.
@@ -476,7 +476,7 @@ The deployment pipeline is part of the project scope (the team's initial plan pr
 | 1 | Dockerfiles, Docker Compose for local, GitHub Actions CI (lint, typecheck, tests, build, push image), automatic deploy of `main` to one staging server, `/health` and `/ready`, Sentry, a database backup | Must |
 | 2 | k3s on one VM, Kustomize manifests in `deploy/`, Argo CD syncing from Git, CloudNativePG, Sealed Secrets, Traefik + cert-manager (TLS), migration PreSync job | Must (this is the GitOps story) |
 | 3 | Terraform for the VM/network/firewall/DNS, Ansible for server setup and k3s install, rebuild-from-scratch rehearsal | Must (required by the course toolchain) |
-| 4 | Developer scaffolding with **GitHub Template Repos** (decided 2026-12-16): starter repos marked "Template repository" so a new service or environment is created with "Use this template". Planned templates: `storeflow-web-template` (Next.js, Dockerfile, CI workflow, Kubernetes manifests), `storeflow-api-template` (NestJS, Dockerfile, tests, CI workflow, Kubernetes manifests), `storeflow-infra-template` (Terraform and Ansible skeleton, Argo CD app). Each template has a README saying how to use it | Must (required by the course toolchain) |
+| 4 | Developer scaffolding with **GitHub Template Repos** (decided 2026-12-16): starter repos marked "Template repository" so a new service or environment is created with "Use this template". Planned templates: `vestiq-web-template` (Next.js, Dockerfile, CI workflow, Kubernetes manifests), `vestiq-api-template` (NestJS, Dockerfile, tests, CI workflow, Kubernetes manifests), `vestiq-infra-template` (Terraform and Ansible skeleton, Argo CD app). Each template has a README saying how to use it | Must (required by the course toolchain) |
 | 5 | Prometheus + Grafana dashboards and alerts, HorizontalPodAutoscaler | Stretch |
 
 **Course requirement:** the toolchain the course expects is Backstage (or GitHub Template Repos; the team chose GitHub Template Repos), Terraform, Ansible, Docker, Kubernetes and Argo CD. Tiers 1 to 4 therefore cover required tools; only tier 5 is optional.
@@ -516,7 +516,7 @@ Every container has resource requests and limits, runs as non-root, and has a Po
 - **Config:** validated with Zod at startup; missing config stops the process.
 - **Migrations:** forward-only, never edited after merge, run by the PreSync job.
 - **Backups:** daily CloudNativePG backups to object storage; one restore rehearsed and written up.
-- **Deployment health & sync report:** Argo CD shows sync and health per app; Grafana dashboards show pods, API latency, error rate and queue depth; an admin page in StoreFlow shows the running version, commit SHA and `/ready` status.
+- **Deployment health & sync report:** Argo CD shows sync and health per app; Grafana dashboards show pods, API latency, error rate and queue depth; an admin page in Vestiq shows the running version, commit SHA and `/ready` status.
 - **Alerts (Grafana):** pod restart loops, API 5xx rate, dead-letter jobs, ledger mismatch, backup failure.
 - **Rollback:** revert the tag commit; Argo CD syncs back to the previous version.
 - **Runbook:** retry dead-letter jobs, re-run allocation, rebuild `stock_levels` from the ledger, roll back, rotate secrets, restore a backup.

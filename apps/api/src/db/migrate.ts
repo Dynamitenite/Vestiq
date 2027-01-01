@@ -1,4 +1,4 @@
-import { loadEnv, loadRootEnv } from '@storeflow/shared';
+import { loadEnv, loadRootEnv } from '@vestiq/shared';
 import { runMigrations } from './run-migrations.js';
 
 loadRootEnv();

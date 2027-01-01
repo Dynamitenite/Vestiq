@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { Controller, Get, Inject } from '@nestjs/common';
-import type { Env } from '@storeflow/shared';
+import type { Env } from '@vestiq/shared';
 import { ENV } from '../env.token.js';
 
 const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {

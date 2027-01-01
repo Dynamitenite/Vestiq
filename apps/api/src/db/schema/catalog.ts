@@ -1,4 +1,4 @@
-import { PRODUCT_GENDERS } from '@storeflow/shared';
+import { PRODUCT_GENDERS } from '@vestiq/shared';
 import { sql } from 'drizzle-orm';
 import {
   boolean,

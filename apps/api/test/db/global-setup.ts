@@ -11,7 +11,7 @@ declare module 'vitest' {
 /** Starts one Postgres for the whole run and migrates one database, which each test file copies. */
 export default async function setup(project: TestProject) {
   const container = await new PostgreSqlContainer('postgres:16')
-    .withDatabase('template_storeflow')
+    .withDatabase('template_vestiq')
     .withTmpFs({ '/var/lib/postgresql/data': 'rw' }) // in memory: faster, and nothing is left behind
     .start();
   await runMigrations(container.getConnectionUri());

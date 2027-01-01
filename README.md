@@ -1,6 +1,6 @@
-# StoreFlow
+# Vestiq
 
-**Team-08: StoreFlow: Unified System for Multi-Store Inventory, Stock Transfers, Order Management & Fulfillment for Multi-Location Fashion Retailers**
+**Team-08: Vestiq: Unified System for Multi-Store Inventory, Stock Transfers, Order Management & Fulfillment for Multi-Location Fashion Retailers**
 
 One system where a fashion retailer sees stock for every store and warehouse, moves stock between locations, takes customer orders, routes each order to the best location without ever overselling, and tracks it through picking, packing, dispatch or pickup, delivery and returns.
 

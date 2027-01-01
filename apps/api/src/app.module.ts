@@ -1,5 +1,5 @@
 import { type DynamicModule, Module } from '@nestjs/common';
-import type { Env } from '@storeflow/shared';
+import type { Env } from '@vestiq/shared';
 import { DatabaseModule } from './db/database.module.js';
 import { ENV } from './env.token.js';
 import { HealthController } from './health/health.controller.js';

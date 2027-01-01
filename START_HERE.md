@@ -6,7 +6,7 @@ Owner: Aakaash (GitHub: Dynamitenite), Track I (Inventory & Allocation) plus the
 1. Attach these files (or put them in a Project): README.md, AGENT_RULES.md, ARCHITECTURE.md, docs/STORY_MAP.md, docs/PROJECT_CONTEXT.md, docs/TECH_STACK.md, docs/PROGRESS.md, docs/PROMPTS.md.
 2. Paste this message:
 
-> I'm Aakaash (GitHub: Dynamitenite), building StoreFlow (Team-08) with the assistant. I attached the project docs. Read README.md, AGENT_RULES.md, ARCHITECTURE.md, STORY_MAP.md and PROGRESS.md first, then tell me in 5 lines where we are and what the next step is. Rules: the 75 user stories are fixed, no payments or purchase orders in v1, never use "omnichannel", the assistant must never appear as commit or PR co-author, UI tests use Selenium IDE, and I want learning mode (explain first, I write the core stock logic).
+> I'm Aakaash (GitHub: Dynamitenite), building Vestiq (Team-08) with the assistant. I attached the project docs. Read README.md, AGENT_RULES.md, ARCHITECTURE.md, STORY_MAP.md and PROGRESS.md first, then tell me in 5 lines where we are and what the next step is. Rules: the 75 user stories are fixed, no payments or purchase orders in v1, never use "omnichannel", the assistant must never appear as commit or PR co-author, UI tests use Selenium IDE, and I want learning mode (explain first, I write the core stock logic).
 
 ## In the assistant (on your machine)
 Unzip into the repo root, then start your coding assistant and paste Prompt 1 from docs/PROMPTS.md.

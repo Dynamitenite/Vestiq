@@ -5,7 +5,7 @@ import {
   HttpException,
   Logger,
 } from '@nestjs/common';
-import { type ApiErrorBody, ERROR_STATUS, type ErrorCode } from '@storeflow/shared';
+import { type ApiErrorBody, ERROR_STATUS, type ErrorCode } from '@vestiq/shared';
 import { AppError, describeError } from './errors.js';
 
 interface Reply {

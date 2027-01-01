@@ -1,4 +1,4 @@
-import { ERROR_STATUS, type ErrorCode } from '@storeflow/shared';
+import { ERROR_STATUS, type ErrorCode } from '@vestiq/shared';
 import { DrizzleQueryError } from 'drizzle-orm';
 import pg from 'pg';
 

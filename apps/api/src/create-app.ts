@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import type { Env } from '@storeflow/shared';
+import type { Env } from '@vestiq/shared';
 import { AppModule } from './app.module.js';
 import { ErrorFilter } from './common/error.filter.js';
 import { AppLogger, createAdapter, type LogStream } from './common/logging.js';

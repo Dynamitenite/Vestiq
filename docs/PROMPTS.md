@@ -5,7 +5,7 @@ Paste these into the assistant opened at the repo root. Replace the bracketed pa
 ## 1. Resume work in the assistant (use at the start of any new session or new account)
 Use this in a terminal, inside the repo. the assistant reads the files itself.
 ```
-I am [Dynamitenite | Mahalingam-S | priyadharsinee275] on the StoreFlow project.
+I am [Dynamitenite | Mahalingam-S | priyadharsinee275] on the Vestiq project.
 Follow the "Start of every session" steps in AGENT_RULES.md: read README.md, ARCHITECTURE.md,
 docs/STORY_MAP.md and docs/PROGRESS.md, check git status and recent commits, and make sure
 the local commit-msg hook is installed in .git/hooks. Remember the rules in AGENT_RULES.md: all work goes through
@@ -17,7 +17,7 @@ my track, what I am blocked on, and what you suggest I do next. Do not write cod
 ## 1b. Resume work in a chat assistant (planning, questions, report; no repo access)
 Attach `AGENT_RULES.md`, `ARCHITECTURE.md`, `docs/PROJECT_CONTEXT.md`, `docs/STORY_MAP.md` and `docs/PROGRESS.md` (latest versions), then paste:
 ```
-I'm continuing a college project, StoreFlow (Team-08), with two other developers. The attached files
+I'm continuing a college project, Vestiq (Team-08), with two other developers. The attached files
 are the full project documentation: AGENT_RULES.md (rules, including the pull request workflow and the
 no-the assistant-co-author rule), ARCHITECTURE.md (the design), PROJECT_CONTEXT.md (decisions and history),
 STORY_MAP.md (75 user stories, owners, stages) and PROGRESS.md (current status). Read them all before
