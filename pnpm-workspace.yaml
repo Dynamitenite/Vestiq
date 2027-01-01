@@ -11,3 +11,5 @@ allowBuilds:
   cpu-features: false
   protobufjs: false
   ssh2: false
+  # Reports installs to its makers. Pulled in by Swagger, which works without it.
+  "@scarf/scarf": false
