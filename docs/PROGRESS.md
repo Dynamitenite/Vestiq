@@ -27,7 +27,7 @@ Living status file. Update it at the end of every story or foundation task (it i
 ## Log
 Format: `YYYY-MM-DD | who | US-xx or F-xx | what | PR link | notes for the next person`
 
-- 2027-01-01 | Dynamitenite | F-01 | pnpm monorepo: `packages/shared` (env validation), `apps/api` (`/health`, `/api/v1/version`, worker placeholder, Drizzle wiring), `apps/web` (home page, `/api` rewrite), Docker Compose Postgres 16, Playwright setup | PR: pending | `/ready` is added in F-02 with the DB client. Web port is fixed at 3000. Next rewrites are fixed at build time, so F-12 must set `API_URL` when building the web image.
+- 2027-01-01 | Dynamitenite | F-01 | pnpm monorepo: `packages/shared` (env validation), `apps/api` (`/health`, `/api/v1/version`, worker placeholder, Drizzle wiring), `apps/web` (home page, `/api` rewrite), Docker Compose Postgres 16, Playwright setup | https://github.com/Dynamitenite/StoreFlow/pull/1 | `/ready` is added in F-02 with the DB client. Web port is fixed at 3000. Next rewrites are fixed at build time, so F-12 must set `API_URL` when building the web image.
 
 - 2026-12-16 | planning | docs | Architecture, tech stack, story map, project context, the assistant rules written | n/a | Start with Next actions above
 
