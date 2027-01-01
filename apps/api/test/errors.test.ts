@@ -90,9 +90,14 @@ describe('error responses', () => {
   });
 
   it('covers a body that is too large', async () => {
-    const res = await post().send(JSON.stringify('x'.repeat(2 * 1024 * 1024)));
-    expect(res.status).toBe(413);
-    expect(res.body).toEqual(shape('BAD_REQUEST'));
+    // Without a real connection: the server closes it mid-upload, which sometimes fails the client.
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/test/echo',
+      payload: { text: 'x'.repeat(2 * 1024 * 1024) },
+    });
+    expect(res.statusCode).toBe(413);
+    expect(res.json()).toEqual(shape('BAD_REQUEST'));
   });
 
   it.each(['unknown-error', 'not-an-error'])('hides and logs: %s', async (path) => {
