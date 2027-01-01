@@ -6,6 +6,6 @@ export default defineConfig({
   plugins: [swc.vite()],
   test: {
     name: 'api',
-    include: ['test/**/*.test.ts'],
+    include: ['test/*.test.ts'], // test/db has its own config, because it needs Docker
   },
 });

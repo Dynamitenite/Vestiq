@@ -27,6 +27,7 @@ Version policy: use current stable (LTS for Node) at project start, pin exact ve
 | `@swc/core`, `@swc/cli` | 1.15.47, 0.8.2 | Nest builder. Held on 1.15: 1.16 refuses to load when other Windows accounts can write to parent folders |
 | unplugin-swc | 2.0.0 | Emits decorator metadata in Vitest, which Nest injection needs |
 | Vitest, Supertest | 5.1.2, 7.3.2 | Unit and API tests |
+| `@testcontainers/postgresql` | 12.2.4 | Starts a throwaway Postgres 16 for the database tests (F-02). Its optional install scripts are blocked in `pnpm-workspace.yaml` |
 | Next.js, React, Tailwind CSS | 16.5.3, 19.3.1, 4.3.5 | Web app |
 | Zod | 4.6.7 | Environment validation and shared schemas |
 | Drizzle ORM, drizzle-kit, pg | 0.45.4, 0.31.11, 8.23.1 | `pg` is the Postgres driver Drizzle uses |

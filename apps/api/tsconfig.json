@@ -14,6 +14,7 @@
     "src",
     "test",
     "vitest.config.ts",
+    "vitest.db.config.ts",
     "drizzle.config.ts"
   ]
 }

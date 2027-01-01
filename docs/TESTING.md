@@ -5,9 +5,21 @@
 pnpm test        # builds packages/shared, then runs every project
 ```
 - `packages/shared/src/*.test.ts`: environment validation.
-- `apps/api/test/*.test.ts`: API routes through Supertest.
+- `apps/api/test/*.test.ts`: API routes through Supertest. No Docker needed.
+- `apps/api/test/db/*.test.ts`: tests on a real Postgres 16, started by Testcontainers. **Docker must be running.** They never touch your development database.
 - Tests never read `.env`; they pass the settings they need to `loadEnv()`.
-- From F-02 on, integration tests use a real Postgres through Testcontainers, so Docker must be running.
+
+Run one part:
+```bash
+pnpm build:shared
+pnpm vitest run --project api      # without Docker
+pnpm vitest run --project api-db   # with Docker
+```
+
+To write a database test, use the helpers in `apps/api/test/db/test-database.ts`:
+- `createTestDatabase()` gives the test file its own migrated database. History tables cannot be emptied, so we copy a database instead of cleaning one.
+- `createShop(db)` adds a retailer with a customer, a store and a variant.
+- `expectRejected(write, { constraint })` passes only if Postgres refused the write for that reason.
 
 ## UI tests (Playwright)
 One time per machine:

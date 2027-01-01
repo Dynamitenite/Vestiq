@@ -7,3 +7,7 @@ allowBuilds:
   "@swc/core": true
   esbuild: true
   sharp: true
+  # Pulled in by Testcontainers, which works without them.
+  cpu-features: false
+  protobufjs: false
+  ssh2: false

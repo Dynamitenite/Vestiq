@@ -13,7 +13,7 @@ import * as schema from './schema.js';
 /** Injection token for the one database client the whole app shares. */
 export const DB = Symbol('DB');
 
-function createDatabase(url: string) {
+export function createDatabase(url: string) {
   const pool = new pg.Pool({ connectionString: url, connectionTimeoutMillis: 5000 });
   // Without this listener, Node would stop the whole API when Postgres restarts.
   pool.on('error', (error) => {
