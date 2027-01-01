@@ -148,7 +148,7 @@ All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at`
 
 ### Identity and stores
 - `retailers` – name, timezone (default `Asia/Kolkata`), `allow_split_shipments` (default false), `next_order_number` (default 1; see Rule 1 for when to take it)
-- `users` – email (unique per retailer, stored in lower case), password_hash, name, phone (optional), role, is_active
+- `users` – email (unique per retailer, stored in lower case), password_hash, name, phone (optional; an Indian mobile number, always saved like `+919876543210`), role, is_active
 - `sessions` – user_id, token_hash, expires_at, revoked_at
 - `password_reset_tokens` – user_id, token_hash, expires_at, used_at (US-03; single use)
 - `invitations` – email, role, store_ids, token_hash, expires_at, accepted_at
@@ -411,6 +411,7 @@ Pagination `?page=&pageSize=` returning `{ items, total }`. OpenAPI served at `/
 | Reassign shipments, decide returns | yes | own stores | no | no |
 | Pick, pack, dispatch, pickup, POS sale | yes | own stores | own stores | no |
 | Place / cancel / track own orders and returns | n/a | n/a | n/a | yes |
+| Edit own name and phone | no | no | no | yes |
 | Reports and audit | all | own stores | no | no |
 
 **How a request is checked** (`apps/api/src/modules/iam/`), in this order:
