@@ -33,8 +33,12 @@ Version policy: use current stable (LTS for Node) at project start, pin exact ve
 | Drizzle ORM, drizzle-kit, pg | 0.45.4, 0.31.11, 8.23.1 | `pg` is the Postgres driver Drizzle uses |
 | ESLint, typescript-eslint, Prettier | 10.17.0, 8.77.0, 3.10.3 | Lint and format |
 | Playwright | 1.66.1 | UI tests |
+| `@fastify/cookie` | 11.1.6 | Reads and writes the session cookie (US-01) |
+| `@nestjs/swagger`, `@fastify/static` | 12.2.0, 10.1.12 | API docs at `/api/docs`; the second one serves its page (US-01). The install tracker it pulls in is blocked in `pnpm-workspace.yaml` |
+| `@tanstack/react-query` | 5.109.0 | Loading, error and retry state of API calls in the browser (US-01) |
+| shadcn/ui: `radix-ui`, `class-variance-authority`, `cn` | 1.10.1, 0.7.1, 0.5.2 | Accessible form parts, copied into `apps/web/components/ui`. Add more with `pnpm dlx shadcn add <name>` in `apps/web` (US-01) |
 
-shadcn/ui and TanStack Query are added with the first UI story.
+argon2id and the login limit need no package: Node.js has argon2 built in, and the limit is `apps/api/src/common/attempt-limiter.ts`.
 
 ## Testing
 | Level | Technology |

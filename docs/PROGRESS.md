@@ -3,29 +3,31 @@
 Living status file. Update it at the end of every story or foundation task (it is part of the definition of done). Newest entries at the top of the log. Keep it factual: what changed, where, what the next person must know.
 
 ## Snapshot (update this block each time)
-- **Date:** 2027-01-01
-- **Phase:** Stage 0 (foundation) in progress; F-01 and F-02 merged; F-04 pull request open, waiting for review.
-- **Repo state:** monorepo skeleton with web, API, worker and local Postgres, all 37 tables with migrations and triggers, `/ready`, database tests, and the shared helpers in `apps/api/src/common/`. No business logic yet.
+- **Date:** 2027-01-02
+- **Phase:** Stage 0 (foundation) in progress; F-01, F-02 and F-04 merged; US-01 with F-03 is built on branch `us-01-user-login`, no pull request yet.
+- **Repo state:** monorepo skeleton with web, API, worker and local Postgres, all 37 tables with migrations and triggers, `/ready`, database tests, the shared helpers in `apps/api/src/common/`, and login with sessions, roles and permissions. No stock or order logic yet.
 - **Board state (GitHub Project):** US-01, 02, 03, 04, 05, 06, 07, 08, 09, 10 (Epic 1) are In Progress, still assigned round-robin; the other 65 are To do. The target division in `docs/STORY_MAP.md` has not yet been applied to the board.
 - **Blockers / decisions pending:** see "Open questions" in `docs/PROJECT_CONTEXT.md`.
 
 ## Next actions (in order)
 1. Reassign GitHub issues to match `docs/STORY_MAP.md` (Epic 1 stories in progress stay with current owners).
 2. Create GitHub issues for foundation tasks F-01 to F-12.
-3. Dynamitenite: F-03 auth skeleton with US-01, then F-06 and F-07 (F-01 and F-02 are merged, F-04 is in review). priyadharsinee275: F-05 seed, F-09 shipment state table, F-10 job runner, F-12 DevOps Tier 1, in parallel.
+3. Dynamitenite: pull request for US-01 with F-03, then F-06 and F-07 (F-01, F-02 and F-04 are merged). priyadharsinee275: F-05 seed, F-09 shipment state table, F-10 job runner, F-12 DevOps Tier 1, in parallel.
 4. Stage 1 (26 stories) as one thin end-to-end slice. Merge order for checkout: F-06, then US-40/41/42 as `allocateAndReserve` (F-07), then US-33.
 5. DevOps Tier 1 running on staging by the end of Stage 1. The course requires the full toolchain (Terraform, Ansible, Docker, Kubernetes, Argo CD, GitHub Template Repos), so tiers 2 to 4 are mandatory, not stretch; plan them from Stage 1 onward.
 
 ## Stage tracker
 | Stage | Stories | Status |
 |---|---|---|
-| 0 Foundation | F-01 to F-12 | In progress (F-01 and F-02 done, F-04 in review) |
+| 0 Foundation | F-01 to F-12 | In progress (F-01, F-02 and F-04 done, F-03 in review with US-01) |
 | 1 One delivery order end to end | 26 | Epic 1 partly in progress |
 | 2 Pickup, transfers, exceptions, returns | 29 | Not started |
 | 3 Polish | 20 | Not started |
 
 ## Log
 Format: `YYYY-MM-DD | who | US-xx or F-xx | what | PR link | notes for the next person`
+
+- 2027-01-02 | Dynamitenite | US-01, F-03 | Login, logout, `GET /me`, sessions, guards, permission map, login limit, four demo users, login page and a start page per role, API docs at `/api/docs` | no pull request yet | **Everyone:** run `pnpm install` and `pnpm db:seed`; `.env` needs no change. Every new route needs a signed-in user: add `@RequirePermission(...)` to staff routes, because without it customers get in too, and call `assertStoreAccess` for anything at one store. Get the user with `@CurrentUser()`, and check input with `@Body({ schema })`. In `apps/web`, call `requireRole` first in every private page, `postApi` for changes, and import from `@vestiq/shared/browser` in client components. **US-02:** reuse `hashPassword`, `SessionService.create` and `DEFAULT_RETAILER_ID`. **US-03:** a password reset must also end the user's sessions; that method does not exist yet. **F-05:** extend `seed-demo.ts` and keep the four users, the UI tests sign in with them. **F-12:** set `WEB_ORIGIN`, and keep the API reachable only through the web app (section 11).
 
 - 2027-01-01 | Dynamitenite | rename | StoreFlow renamed to Vestiq: packages `@vestiq/*`, database and Compose project `vestiq`, logo on home page | https://github.com/Dynamitenite/StoreFlow/pull/4 | **Everyone:** run `docker compose -p storeflow down`, set the four database lines in `.env` as in `.env.example`, then `pnpm install`, `docker compose up -d`, `pnpm db:migrate`. The new database starts empty. Unmerged branches must import `@vestiq/shared`.
 

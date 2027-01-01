@@ -33,13 +33,24 @@ pnpm exec playwright install chromium
 Then start the stack and run the tests in a second terminal:
 ```bash
 docker compose up -d
+pnpm db:migrate
+pnpm db:seed     # the tests sign in as the demo users
 pnpm dev
 pnpm test:ui
 ```
 - Specs live in `tests/e2e/`, one file per flow or story, for example `us-31-checkout.spec.ts`.
 - Locate elements with `page.getByTestId(...)`. Every interactive element needs a `data-testid`.
 - `pnpm exec playwright codegen http://localhost:3000` records a first draft. Add assertions before committing.
-- With no specs yet, `pnpm test:ui` exits successfully.
+- `us-01-login.spec.ts` enters one wrong password per run. After 10 in 15 minutes the login limit answers instead; restart the API to reset it.
 
 ## Seed users
-Filled in by F-05, together with the fixed SKUs and stock levels the UI tests rely on.
+`pnpm db:seed` creates these. The password of all four is `Vestiq-demo-1`. Running it again resets them. It refuses to run with `NODE_ENV=production`.
+
+| Email | Role | Page after sign-in |
+|---|---|---|
+| `admin@vestiq.test` | ADMIN | `/admin` |
+| `manager@vestiq.test` | STORE_MANAGER | `/store` |
+| `staff@vestiq.test` | STORE_STAFF | `/fulfilment` |
+| `customer@vestiq.test` | CUSTOMER | `/account` |
+
+F-05 adds stores, the fixed SKUs and the stock levels the UI tests rely on, and assigns the manager and staff to a store.

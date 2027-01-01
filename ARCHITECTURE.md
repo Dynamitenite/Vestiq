@@ -301,7 +301,7 @@ Each count line stores `expected_qty_at_entry` (system `on_hand` when the line w
 Staff create an order with `channel = POS`, `fulfilment_type = PICKUP`, the store fixed to their own, customer optional. It reserves without safety stock and is immediately completed with a `SALE`. Implemented as `POST /pos/orders` over US-33 and US-55.
 
 ### Rule 9: Tenant isolation
-`retailer_id` always comes from the session. A repository helper (`tenantDb`) adds it to every query, composite foreign keys (section 5) stop rows of different retailers from being linked, and an integration test checks that one retailer cannot read or write another's data. Postgres Row Level Security is a Stage 3 hardening step; if added, the app connects as a non-owner role and tables use `FORCE ROW LEVEL SECURITY`.
+`retailer_id` always comes from the session. The one exception is a request that has no session yet, such as login (US-01) and registration (US-02): there it comes from the `DEFAULT_RETAILER_ID` setting, so one deployment signs in the users of one retailer for now. It never comes from the request. A repository helper (`tenantDb`) adds it to every query, composite foreign keys (section 5) stop rows of different retailers from being linked, and an integration test checks that one retailer cannot read or write another's data. Postgres Row Level Security is a Stage 3 hardening step; if added, the app connects as a non-owner role and tables use `FORCE ROW LEVEL SECURITY`.
 
 ---
 
@@ -412,6 +412,16 @@ Pagination `?page=&pageSize=` returning `{ items, total }`. OpenAPI served at `/
 | Pick, pack, dispatch, pickup, POS sale | yes | own stores | own stores | no |
 | Place / cancel / track own orders and returns | n/a | n/a | n/a | yes |
 | Reports and audit | all | own stores | no | no |
+
+**How a request is checked** (`apps/api/src/modules/iam/`), in this order:
+1. `OriginGuard`: a change sent from another website (`Origin` is not `WEB_ORIGIN`) gets 403.
+2. `AuthGuard`: every route needs a signed-in user, unless it is marked `@Public()`. The user, role, retailer and stores are read from the database on each request, so a new role or a disabled account works at once.
+3. `@RequirePermission('stock.adjust')`: the role must have the permission. The map is `packages/shared/src/permissions.ts`; change it together with the table above. Without this decorator, **any** signed-in user may call the route, customers included.
+4. `assertStoreAccess(user, storeId)`: call it in the code of every route that works on one store.
+
+**Sessions and login:** a session lasts 7 days. The cookie `vestiq_session` holds a random token; the database holds only its HMAC (key `SESSION_SECRET`, so changing that signs everyone out). A wrong password, an unknown email and a disabled account get the same answer after the same work. After 10 failed logins for one email from one address, or 100 from one address, login answers 429 for up to 15 minutes. The count is in memory, so each API process has its own.
+
+The API believes the visitor's address (`X-Forwarded-For`) only from private networks, so the API must be reachable only through the web app, and the ingress must replace that header.
 
 **Controls:** argon2id; session, password reset and invitation tokens stored only as hashes; sessions revocable; rate limits on login, password reset and checkout; same-origin cookies plus an Origin check on mutating requests; Zod on every input; parameterised queries only; CSV import limited by size and row count with a per-row error report; secrets only in environment variables; no PII in logs; Dependabot and `pnpm audit` in CI.
 
