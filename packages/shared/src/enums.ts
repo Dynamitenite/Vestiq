@@ -63,3 +63,45 @@ export const ORDER_STATUSES = [
   'CANCELLED',
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export const SHIPMENT_STATUSES = [
+  'UNALLOCATED',
+  'RESERVED',
+  'PICKING',
+  'PACKED',
+  'DISPATCHED',
+  'DELIVERED',
+  'DELIVERY_FAILED',
+  'RETURNED_TO_STORE',
+  'READY_FOR_PICKUP',
+  'PICKED_UP',
+  'CANCELLED',
+] as const;
+export type ShipmentStatus = (typeof SHIPMENT_STATUSES)[number];
+
+export const RETURN_STATUSES = [
+  'REQUESTED',
+  'APPROVED',
+  'REJECTED',
+  'RECEIVED',
+  'INSPECTED',
+  'RESTOCKED',
+  'WRITTEN_OFF',
+] as const;
+export type ReturnStatus = (typeof RETURN_STATUSES)[number];
+
+export const RETURN_REASONS = [
+  'SIZE_TOO_SMALL',
+  'SIZE_TOO_LARGE',
+  'NOT_AS_PICTURED',
+  'DEFECTIVE',
+  'OTHER',
+] as const;
+export type ReturnReason = (typeof RETURN_REASONS)[number];
+
+export const RETURN_CONDITIONS = ['RESTOCKABLE', 'DAMAGED'] as const;
+export type ReturnCondition = (typeof RETURN_CONDITIONS)[number];
+
+/** What staff decided. No money moves through StoreFlow. */
+export const REFUND_OUTCOMES = ['REFUNDED', 'NOT_REFUNDED'] as const;
+export type RefundOutcome = (typeof REFUND_OUTCOMES)[number];

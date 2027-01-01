@@ -192,7 +192,7 @@ All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at`
 - `order_events` – order_id, shipment_id (nullable), event, from_status, to_status, actor, note
 
 ### Fulfilment (shipment is the unit of work)
-- `shipments` – order_id, store_id (**nullable while unallocated**), status, allocated_by (`AUTO` | user_id), claimed_by, courier_name, tracking_number, packed_at, dispatched_at, delivered_at, failure_reason
+- `shipments` – order_id, store_id (**nullable while unallocated**), status, allocated_by (user_id; null = automatic), claimed_by, courier_name, tracking_number, packed_at, dispatched_at, delivered_at, failure_reason
 - `shipment_lines` – shipment_id, order_line_id, variant_id, quantity, picked_quantity
 
 An order has one shipment unless the retailer allows splits. The order status is a roll-up of its shipments (section 7), so split shipments need no special cases.
@@ -200,7 +200,17 @@ An order has one shipment unless the retailer allows splits. The order status is
 ### Returns
 - `returns` – order_id, status, reason, requested_by, receiving_store_id
 - `return_lines` – return_id, order_line_id, quantity, condition (`RESTOCKABLE` | `DAMAGED`), restocked_at
-- `refunds` – return_id, amount_minor, outcome, recorded_by (US-69 only records what staff decided, e.g. refunded in store or by cash; no money moves through StoreFlow)
+- `refunds` – return_id (one per return), outcome (`REFUNDED` | `NOT_REFUNDED`), amount_minor (0 when not refunded), note, recorded_by (US-69 only records what staff decided, e.g. refunded in store or by cash; no money moves through StoreFlow)
+
+### Checks the code must make
+The database cannot check these, because each one compares rows in different tables. The story that writes the row makes the check, inside the same transaction, and has a test for it.
+
+| Check | Where |
+|---|---|
+| The quantity returned for an order line, added up across all its returns except `REJECTED` ones, is never more than the quantity bought. Lock the order line first (`SELECT ... FOR UPDATE`), so two requests at the same time cannot both pass. | US-63 |
+| Every return line's order line belongs to the return's order. | US-63 |
+| Every shipment line's order line belongs to the shipment's order. | Allocation (F-07) and any story that creates or changes shipment lines |
+| A refund is never more than the returned items cost: the sum of returned quantity x `order_lines.unit_price_minor`. | US-69 |
 
 ### Platform
 - `idempotency_keys` – key, scope, request_hash, response, expires_at (for stock-moving endpoints other than order creation)
@@ -213,7 +223,7 @@ An order has one shipment unless the retailer allows splits. The order status is
 - **Size order:** always sort by `size_rank`, never alphabetically (otherwise `L` comes before `M`).
 - **Stock grid (US-20):** stock is shown as a size × store grid for each colour, the way store staff think about it. This one query and screen is the core of the demo.
 - **Pricing:** MRP and selling price are both stored; the discount shown to customers is derived, never stored.
-- **Returns (US-63 to US-67):** reasons include `SIZE_TOO_SMALL`, `SIZE_TOO_LARGE`, `NOT_AS_PICTURED`, `DEFECTIVE`. A size exchange is handled as a return plus a new order for the other size, with no new story needed; the size reasons feed the fulfilment and sales reports.
+- **Returns (US-63 to US-67):** reasons include `SIZE_TOO_SMALL`, `SIZE_TOO_LARGE`, `NOT_AS_PICTURED`, `DEFECTIVE`, `OTHER`. A size exchange is handled as a return plus a new order for the other size, with no new story needed; the size reasons feed the fulfilment and sales reports.
 - **Seed data:** about 200 products across shirts, t-shirts, jeans, dresses and footwear, each with 4 to 6 sizes and 2 to 4 colours (roughly 2,000 variants), spread unevenly over 1 warehouse and 5 stores in Bangalore so that size gaps, transfers and reallocation show up naturally in the demo.
 
 ---

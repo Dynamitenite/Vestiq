@@ -3,6 +3,8 @@ import { sql } from 'drizzle-orm';
 import { check, index, integer, jsonb, pgTable, text, unique, uuid } from 'drizzle-orm/pg-core';
 import { variants } from './catalog.js';
 import { createdAt, id, oneOf, tenantFk, tenantKey, updatedAt } from './columns.js';
+// orders.ts and fulfilment.ts import each other. That is safe: Drizzle reads the links only after both load.
+import { shipments } from './fulfilment.js';
 import { retailerId, stores, users } from './identity.js';
 
 /** The copy of an address kept on an order. */
@@ -156,7 +158,7 @@ export const orderEvents = pgTable(
     id: id(),
     retailerId: retailerId(),
     orderId: uuid('order_id').notNull(),
-    shipmentId: uuid('shipment_id'), // foreign key is added with the shipments table
+    shipmentId: uuid('shipment_id'), // null = about the whole order
     event: text('event').notNull(),
     fromStatus: text('from_status'),
     toStatus: text('to_status'),
@@ -166,6 +168,7 @@ export const orderEvents = pgTable(
   },
   (t) => [
     tenantFk('order_events_order_fk', t, t.orderId, orders),
+    tenantFk('order_events_shipment_fk', t, t.shipmentId, shipments),
     tenantFk('order_events_actor_fk', t, t.actorUserId, users),
     index('order_events_order_idx').on(t.orderId, t.createdAt),
   ],
