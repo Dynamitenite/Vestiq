@@ -57,7 +57,15 @@ function frameworkStatus(error: unknown): number | undefined {
   return fromFastify && typeof statusCode === 'number' ? statusCode : undefined;
 }
 
+// Codes such as INSUFFICIENT_STOCK are missing on purpose: only our own code may send them.
+const GENERAL_CODES = [
+  'UNAUTHENTICATED',
+  'FORBIDDEN',
+  'NOT_FOUND',
+  'CONFLICT',
+  'RATE_LIMITED',
+] as const;
+
 function codeFor(status: number): ErrorCode {
-  const codes = Object.keys(ERROR_STATUS) as ErrorCode[];
-  return codes.find((code) => ERROR_STATUS[code] === status) ?? 'BAD_REQUEST';
+  return GENERAL_CODES.find((code) => ERROR_STATUS[code] === status) ?? 'BAD_REQUEST';
 }

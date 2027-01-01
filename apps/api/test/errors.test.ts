@@ -1,4 +1,13 @@
-import { Body, ConflictException, Controller, Get, Logger, Module, Post } from '@nestjs/common';
+import {
+  Body,
+  ConflictException,
+  Controller,
+  Get,
+  Logger,
+  Module,
+  Post,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { DrizzleQueryError } from 'drizzle-orm';
 import pg from 'pg';
@@ -17,6 +26,11 @@ class TestController {
   @Get('nest-error')
   nestError() {
     throw new ConflictException('Already claimed');
+  }
+
+  @Get('nest-422')
+  nest422() {
+    throw new UnprocessableEntityException();
   }
 
   @Get('unknown-error')
@@ -75,6 +89,12 @@ describe('error responses', () => {
     const res = await get('nest-error');
     expect(res.status).toBe(409);
     expect(res.body).toEqual(shape('CONFLICT', 'Already claimed'));
+  });
+
+  it('does not use one of our special codes for an error thrown by Nest', async () => {
+    const res = await get('nest-422');
+    expect(res.status).toBe(422);
+    expect(res.body).toEqual(shape('BAD_REQUEST'));
   });
 
   it('covers unknown addresses', async () => {
