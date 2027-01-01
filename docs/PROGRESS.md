@@ -3,9 +3,9 @@
 Living status file. Update it at the end of every story or foundation task (it is part of the definition of done). Newest entries at the top of the log. Keep it factual: what changed, where, what the next person must know.
 
 ## Snapshot (update this block each time)
-- **Date:** 2026-12-16
-- **Phase:** Planning complete; Stage 0 (foundation) not started in the repo.
-- **Repo state:** documentation bundle only. No application code yet.
+- **Date:** 2027-01-01
+- **Phase:** Stage 0 (foundation) in progress; F-01 done, pull request not merged yet.
+- **Repo state:** monorepo skeleton with web, API, worker and local Postgres. No tables or business logic yet.
 - **Board state (GitHub Project):** US-01, 02, 03, 04, 05, 06, 07, 08, 09, 10 (Epic 1) are In Progress, still assigned round-robin; the other 65 are To do. The target division in `docs/STORY_MAP.md` has not yet been applied to the board.
 - **Blockers / decisions pending:** see "Open questions" in `docs/PROJECT_CONTEXT.md`.
 
@@ -19,13 +19,15 @@ Living status file. Update it at the end of every story or foundation task (it i
 ## Stage tracker
 | Stage | Stories | Status |
 |---|---|---|
-| 0 Foundation | F-01 to F-12 | Not started |
+| 0 Foundation | F-01 to F-12 | In progress (F-01 done) |
 | 1 One delivery order end to end | 26 | Epic 1 partly in progress |
 | 2 Pickup, transfers, exceptions, returns | 29 | Not started |
 | 3 Polish | 20 | Not started |
 
 ## Log
 Format: `YYYY-MM-DD | who | US-xx or F-xx | what | PR link | notes for the next person`
+
+- 2027-01-01 | Dynamitenite | F-01 | pnpm monorepo: `packages/shared` (env validation), `apps/api` (`/health`, `/api/v1/version`, worker placeholder, Drizzle wiring), `apps/web` (home page, `/api` rewrite), Docker Compose Postgres 16, Playwright setup | PR: pending | `/ready` is added in F-02 with the DB client. Web port is fixed at 3000. Next rewrites are fixed at build time, so F-12 must set `API_URL` when building the web image.
 
 - 2026-12-16 | planning | docs | Architecture, tech stack, story map, project context, the assistant rules written | n/a | Start with Next actions above
 

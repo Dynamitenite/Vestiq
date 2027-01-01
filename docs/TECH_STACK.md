@@ -18,6 +18,23 @@ Version policy: use current stable (LTS for Node) at project start, pin exact ve
 | Auth | httpOnly session cookie, `sessions` table, argon2id | Simple, revocable, safe |
 | Logging / errors | pino (request id on every line), Sentry | Traceability and error tracking |
 
+## Pinned versions (F-01)
+| Package | Version | Why / note |
+|---|---|---|
+| pnpm | 12.29.0 | Same package manager on every machine |
+| TypeScript | 6.0.3 | Stay on 6.x: TypeScript 7 breaks the Nest CLI build |
+| NestJS | 12.8.0 (CLI 12.1.0) | ESM only, so `api` and `shared` use `"type": "module"` and NodeNext |
+| `@swc/core`, `@swc/cli` | 1.15.47, 0.8.2 | Nest builder. Held on 1.15: 1.16 refuses to load when other Windows accounts can write to parent folders |
+| unplugin-swc | 2.0.0 | Emits decorator metadata in Vitest, which Nest injection needs |
+| Vitest, Supertest | 5.1.2, 7.3.2 | Unit and API tests |
+| Next.js, React, Tailwind CSS | 16.5.3, 19.3.1, 4.3.5 | Web app |
+| Zod | 4.6.7 | Environment validation and shared schemas |
+| Drizzle ORM, drizzle-kit, pg | 0.45.4, 0.31.11, 8.23.1 | `pg` is the Postgres driver Drizzle uses |
+| ESLint, typescript-eslint, Prettier | 10.17.0, 8.77.0, 3.10.3 | Lint and format |
+| Playwright | 1.66.1 | UI tests |
+
+shadcn/ui and TanStack Query are added with the first UI story.
+
 ## Testing
 | Level | Technology |
 |---|---|
