@@ -159,7 +159,7 @@ All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at`
 ### Catalog
 - `categories` – name, parent_id (e.g. Men > Shirts > Casual)
 - `size_scales` – name (e.g. `APPAREL_ALPHA`, `WAIST_INCH`, `FOOTWEAR_UK`), ordered sizes (`XS, S, M, L, XL, XXL`)
-- `products` – name, brand, gender, season/collection, material, care notes, category_id, size_scale_id, mrp_minor, is_active, search vector
+- `products` – style_code (required, unique per retailer; first part of each SKU), name, brand, gender (`MEN` | `WOMEN` | `UNISEX` | `BOYS` | `GIRLS`), season/collection, material, care notes, category_id, size_scale_id, mrp_minor, is_active, search vector
 - `variants` – product_id, sku (unique per retailer), size, size_rank, colour, colour_hex, price_minor (selling price, `<= mrp_minor`), barcode, is_active
 - `variant_images` – product_id, colour, url, sort (images belong to a colour, not to each size)
 
@@ -205,7 +205,7 @@ An order has one shipment unless the retailer allows splits. The order status is
 - pg-boss creates its own `pgboss` schema for jobs.
 
 ### Fashion specifics
-- **Variant matrix (US-14):** the admin picks sizes from the product's size scale and a list of colours; the system generates one variant per size × colour with a SKU pattern like `SHIRT123-BLU-M`. Individual combinations can be switched off.
+- **Variant matrix (US-14):** the admin picks sizes from the product's size scale and a list of colours; the system generates one variant per size × colour with a SKU pattern like `SHIRT123-BLU-M`, where `SHIRT123` is the product's `style_code`. Individual combinations can be switched off.
 - **Size order:** always sort by `size_rank`, never alphabetically (otherwise `L` comes before `M`).
 - **Stock grid (US-20):** stock is shown as a size × store grid for each colour, the way store staff think about it. This one query and screen is the core of the demo.
 - **Pricing:** MRP and selling price are both stored; the discount shown to customers is derived, never stored.
