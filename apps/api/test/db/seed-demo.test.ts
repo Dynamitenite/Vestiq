@@ -38,14 +38,14 @@ it('can run again: resets the demo users, adds no copies and leaves others alone
   const before = await demoUsers();
   await test.db
     .update(users)
-    .set({ role: 'CUSTOMER', isActive: false, passwordHash: 'changed' })
+    .set({ role: 'CUSTOMER', isActive: false, passwordHash: 'changed', phone: '+919876543210' })
     .where(eq(users.email, 'admin@vestiq.test'));
 
   await seedDemo(test.db);
 
   const after = await demoUsers();
   expect(after.map(({ id }) => id)).toEqual(before.map(({ id }) => id));
-  expect(after[0]).toMatchObject({ role: 'ADMIN', isActive: true });
+  expect(after[0]).toMatchObject({ role: 'ADMIN', isActive: true, phone: null });
   expect(await verifyPassword(DEMO_PASSWORD, after[0]!.passwordHash)).toBe(true);
   expect(await test.db.select().from(retailers)).toHaveLength(2);
   const [other] = await test.db.select().from(users).where(eq(users.id, shop.customerId));

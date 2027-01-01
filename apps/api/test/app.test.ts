@@ -56,6 +56,8 @@ describe('api skeleton', () => {
       required: ['email', 'password'],
       properties: { email: { type: 'string' }, password: { type: 'string', maxLength: 200 } },
     });
+    const profile = res.body.paths['/api/v1/me'].patch.requestBody.content['application/json'];
+    expect(profile.schema.required).toEqual(['name', 'phone']);
   });
 
   it('does not put health under the prefix', async () => {

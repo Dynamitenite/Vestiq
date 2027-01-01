@@ -127,6 +127,7 @@ describe('GET /me', () => {
       id: shop.customerId,
       email: 'asha@example.com',
       name: 'Asha',
+      phone: null,
       role: 'CUSTOMER',
       storeIds: expect.any(Array),
     });

@@ -21,7 +21,12 @@ export async function seedDemo(db: Database): Promise<void> {
     .onConflictDoNothing();
 
   for (const user of DEMO_USERS) {
-    const values = { ...user, passwordHash: await hashPassword(DEMO_PASSWORD), isActive: true };
+    const values = {
+      ...user,
+      phone: null,
+      passwordHash: await hashPassword(DEMO_PASSWORD),
+      isActive: true,
+    };
     await db
       .insert(users)
       .values({ ...values, retailerId: DEMO_RETAILER_ID })

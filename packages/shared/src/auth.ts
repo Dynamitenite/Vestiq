@@ -24,6 +24,8 @@ export interface Me {
   id: string;
   email: string;
   name: string;
+  /** Like +919876543210, or null if the user has not given one. */
+  phone: string | null;
   role: UserRole;
   /** The stores a manager or staff member is assigned to. */
   storeIds: string[];
