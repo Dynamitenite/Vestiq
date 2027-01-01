@@ -1,12 +1,11 @@
 import { Body, ConflictException, Controller, Get, Logger, Module, Post } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
-import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
+import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { DrizzleQueryError } from 'drizzle-orm';
 import pg from 'pg';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppError, describeError } from '../src/common/errors.js';
-import { configureApp } from '../src/create-app.js';
+import { buildApp } from '../src/create-app.js';
 
 @Controller('test')
 class TestController {
@@ -42,10 +41,7 @@ class TestModule {}
 let app: NestFastifyApplication;
 
 beforeAll(async () => {
-  app = await NestFactory.create<NestFastifyApplication>(TestModule, new FastifyAdapter(), {
-    logger: false,
-  });
-  configureApp(app);
+  app = await buildApp(TestModule, 'fatal');
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
 });

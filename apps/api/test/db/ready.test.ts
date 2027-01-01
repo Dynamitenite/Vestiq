@@ -11,7 +11,12 @@ let app: NestFastifyApplication;
 beforeAll(async () => {
   test = await createTestDatabase();
   app = await createApp(
-    loadEnv({ NODE_ENV: 'test', DATABASE_URL: test.url, SESSION_SECRET: 'x'.repeat(32) }),
+    loadEnv({
+      NODE_ENV: 'test',
+      LOG_LEVEL: 'fatal',
+      DATABASE_URL: test.url,
+      SESSION_SECRET: 'x'.repeat(32),
+    }),
   );
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
