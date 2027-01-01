@@ -39,6 +39,7 @@ Later the team wrote a 75-story backlog in six epics (see `docs/STORY_MAP.md`). 
 | 2027-01-01 | Role, type and status columns are text with a CHECK list, not Postgres enums | Removing or renaming a value later is easier |
 | 2027-01-01 | Foreign keys between tenant tables include `retailer_id` | The database rejects cross-retailer links even if application code has a bug |
 | 2027-01-01 | `products.style_code` is required and unique per retailer | The SKU pattern `SHIRT123-BLU-M` needs a product code and section 5 had none |
+| 2027-01-01 | A deferred trigger rejects orders that reach COMMIT without an order number | `order_number` must allow null during checkout, so a plain NOT NULL cannot guard it |
 
 ## Course toolchain requirement
 The course brief (screenshot supplied by the team, 2026-12-16) says: "Application 7-13: Please repeat applications 1-6 with Toolchain: Backstage (or GitHub Template Repos) · Terraform · Ansible · Docker · Kubernetes · Argo CD." So the DevOps toolchain is a **required deliverable**, not a stretch goal. Unclear from the screenshot alone: what applications 1 to 6 are, whether StoreFlow is one of them, and how many applications the team must deliver. See open questions.

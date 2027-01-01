@@ -2,3 +2,4 @@
 export * from './schema/catalog.js';
 export * from './schema/identity.js';
 export * from './schema/inventory.js';
+export * from './schema/orders.js';

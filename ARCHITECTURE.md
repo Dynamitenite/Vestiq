@@ -142,7 +142,7 @@ storeflow/
 
 ## 5. Data model
 
-All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at`. Money is integer minor units (paise). Timestamps are `timestamptz` (UTC); reports convert to the retailer's timezone. Role, type and status columns are `text` with a CHECK list built from `packages/shared/src/enums.ts`, not Postgres enums.
+All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at` (history tables `stock_movements` and `order_events` have no `updated_at`, because their rows never change). Money is integer minor units (paise). Timestamps are `timestamptz` (UTC); reports convert to the retailer's timezone. Role, type and status columns are `text` with a CHECK list built from `packages/shared/src/enums.ts`, not Postgres enums.
 
 **Links between tenant tables use composite foreign keys** on `(retailer_id, <other>_id)`, pointing at a unique `(retailer_id, id)` on the parent. The database itself then rejects a row that points at another retailer's row. Use the `tenantKey` and `tenantFk` helpers in `apps/api/src/db/schema/columns.ts` for every new table.
 
@@ -182,10 +182,12 @@ All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at`
 - `low_stock_alerts` – variant_id, store_id, status (`OPEN` | `CLEARED`), cleared_at; at most one open alert per variant and store
 
 ### Orders
-- `carts`, `cart_items` – customer_id, variant_id, quantity. **Carts never reserve stock.**
-- `customer_addresses` – customer_id and the saved delivery address (US-32). Orders copy the address, so later edits do not change old orders.
-- `orders` – order_number (from `retailers.next_order_number`, unique per retailer; null only inside the checkout transaction), customer_id (nullable for walk-in), channel (`WEB` | `POS`), fulfilment_type (`DELIVERY` | `PICKUP`), status, delivery_address (jsonb snapshot), delivery_pincode, pickup_store_id, totals, `idempotency_key`, `request_hash`
+- `carts`, `cart_items` – customer_id (one cart per customer), variant_id, quantity. **Carts never reserve stock.**
+- `customer_addresses` – customer_id, recipient_name, phone, line1, line2, city, state, pincode (US-32). Orders copy the address, so later edits do not change old orders.
+- `orders` – order_number (from `retailers.next_order_number`, unique per retailer; null only inside the checkout transaction), customer_id (nullable for walk-in), channel (`WEB` | `POS`), fulfilment_type (`DELIVERY` | `PICKUP`), status, delivery_address (jsonb snapshot), delivery_pincode, pickup_store_id, total_minor, `idempotency_key`, `request_hash`
   - Unique (retailer_id, idempotency_key)
+  - A deferred constraint trigger runs at COMMIT and rejects an order that still has no `order_number`. It must re-read the row from `orders`: `NEW` holds the values from when the statement ran, so for the checkout INSERT it is always null.
+  - CHECKs: `WEB` orders have a customer; `POS` orders are `PICKUP`; `DELIVERY` has an address and no pickup store, `PICKUP` has a pickup store and no address
 - `order_lines` – order_id, variant_id, sku, name, size, colour, quantity, unit_price_minor (all snapshots)
 - `order_events` – order_id, shipment_id (nullable), event, from_status, to_status, actor, note
 

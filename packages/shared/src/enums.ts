@@ -48,3 +48,18 @@ export type StockCountStatus = (typeof STOCK_COUNT_STATUSES)[number];
 
 export const LOW_STOCK_ALERT_STATUSES = ['OPEN', 'CLEARED'] as const;
 export type LowStockAlertStatus = (typeof LOW_STOCK_ALERT_STATUSES)[number];
+
+export const ORDER_CHANNELS = ['WEB', 'POS'] as const;
+export type OrderChannel = (typeof ORDER_CHANNELS)[number];
+
+export const FULFILMENT_TYPES = ['DELIVERY', 'PICKUP'] as const;
+export type FulfilmentType = (typeof FULFILMENT_TYPES)[number];
+
+export const ORDER_STATUSES = [
+  'CONFIRMED',
+  'IN_FULFILMENT',
+  'NEEDS_ATTENTION',
+  'COMPLETED',
+  'CANCELLED',
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
