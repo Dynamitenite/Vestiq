@@ -4,8 +4,8 @@ Living status file. Update it at the end of every story or foundation task (it i
 
 ## Snapshot (update this block each time)
 - **Date:** 2027-01-01
-- **Phase:** Stage 0 (foundation) in progress; F-01 done, pull request not merged yet.
-- **Repo state:** monorepo skeleton with web, API, worker and local Postgres. No tables or business logic yet.
+- **Phase:** Stage 0 (foundation) in progress; F-01 merged; F-02 pull request open, waiting for review by all three developers.
+- **Repo state:** monorepo skeleton with web, API, worker and local Postgres, all 37 tables with migrations and triggers, `/ready`, and database tests. No business logic yet.
 - **Board state (GitHub Project):** US-01, 02, 03, 04, 05, 06, 07, 08, 09, 10 (Epic 1) are In Progress, still assigned round-robin; the other 65 are To do. The target division in `docs/STORY_MAP.md` has not yet been applied to the board.
 - **Blockers / decisions pending:** see "Open questions" in `docs/PROJECT_CONTEXT.md`.
 
@@ -19,13 +19,15 @@ Living status file. Update it at the end of every story or foundation task (it i
 ## Stage tracker
 | Stage | Stories | Status |
 |---|---|---|
-| 0 Foundation | F-01 to F-12 | In progress (F-01 done) |
+| 0 Foundation | F-01 to F-12 | In progress (F-01 done, F-02 in review) |
 | 1 One delivery order end to end | 26 | Epic 1 partly in progress |
 | 2 Pickup, transfers, exceptions, returns | 29 | Not started |
 | 3 Polish | 20 | Not started |
 
 ## Log
 Format: `YYYY-MM-DD | who | US-xx or F-xx | what | PR link | notes for the next person`
+
+- 2027-01-01 | Dynamitenite | F-02 | All 37 tables (`apps/api/src/db/schema/`), baseline and trigger migrations, shared database client, `/ready`, 18 tests on real Postgres | https://github.com/Dynamitenite/StoreFlow/pull/2 | **Everyone:** run `pnpm install` and `pnpm db:migrate`; `pnpm test` now needs Docker. Link tables with `tenantKey` and `tenantFk`. Read "Checks the code must make" in `ARCHITECTURE.md` section 5 (US-63, US-69, F-07). Emails are stored in lower case. **F-05:** history tables cannot be emptied, so reset by recreating the database. **F-08:** take the order number as the last step of checkout. **F-10, US-03, US-05:** no raw reset or invitation links in job data.
 
 - 2027-01-01 | Dynamitenite | F-01 | pnpm monorepo: `packages/shared` (env validation), `apps/api` (`/health`, `/api/v1/version`, worker placeholder, Drizzle wiring), `apps/web` (home page, `/api` rewrite), Docker Compose Postgres 16, Playwright setup | https://github.com/Dynamitenite/StoreFlow/pull/1 | `/ready` is added in F-02 with the DB client. Web port is fixed at 3000. Next rewrites are fixed at build time, so F-12 must set `API_URL` when building the web image.
 

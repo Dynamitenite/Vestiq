@@ -142,12 +142,15 @@ storeflow/
 
 ## 5. Data model
 
-All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at`. Money is integer minor units (paise). Timestamps are `timestamptz` (UTC); reports convert to the retailer's timezone.
+All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at` (history tables `stock_movements`, `order_events` and `audit_log` have no `updated_at`, because their rows never change). Money is integer minor units (paise). Timestamps are `timestamptz` (UTC); reports convert to the retailer's timezone. Role, type and status columns are `text` with a CHECK list built from `packages/shared/src/enums.ts`, not Postgres enums.
+
+**Links between tenant tables use composite foreign keys** on `(retailer_id, <other>_id)`, pointing at a unique `(retailer_id, id)` on the parent. The database itself then rejects a row that points at another retailer's row. Use the `tenantKey` and `tenantFk` helpers in `apps/api/src/db/schema/columns.ts` for every new table.
 
 ### Identity and stores
-- `retailers` – name, timezone (default `Asia/Kolkata`), `allow_split_shipments` (default false)
-- `users` – email (unique per retailer), password_hash, role, is_active
+- `retailers` – name, timezone (default `Asia/Kolkata`), `allow_split_shipments` (default false), `next_order_number` (default 1; see Rule 1 for when to take it)
+- `users` – email (unique per retailer, stored in lower case), password_hash, name, phone (optional), role, is_active
 - `sessions` – user_id, token_hash, expires_at, revoked_at
+- `password_reset_tokens` – user_id, token_hash, expires_at, used_at (US-03; single use)
 - `invitations` – email, role, store_ids, token_hash, expires_at, accepted_at
 - `user_store_assignments` – user_id, store_id
 - `stores` – name, code, type (`STORE` | `WAREHOUSE`), address, pincode, lat, lng, is_active, can_ship, can_pickup
@@ -156,7 +159,7 @@ All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at`
 ### Catalog
 - `categories` – name, parent_id (e.g. Men > Shirts > Casual)
 - `size_scales` – name (e.g. `APPAREL_ALPHA`, `WAIST_INCH`, `FOOTWEAR_UK`), ordered sizes (`XS, S, M, L, XL, XXL`)
-- `products` – name, brand, gender, season/collection, material, care notes, category_id, size_scale_id, mrp_minor, is_active, search vector
+- `products` – style_code (required, unique per retailer; first part of each SKU), name, brand, gender (`MEN` | `WOMEN` | `UNISEX` | `BOYS` | `GIRLS`), season/collection, material, care notes, category_id, size_scale_id, mrp_minor, is_active, search vector
 - `variants` – product_id, sku (unique per retailer), size, size_rank, colour, colour_hex, price_minor (selling price, `<= mrp_minor`), barcode, is_active
 - `variant_images` – product_id, colour, url, sort (images belong to a colour, not to each size)
 
@@ -168,23 +171,28 @@ All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at`
   - In-store / transfer available = `on_hand - reserved`
 - `stock_movements` (append-only ledger) – variant_id, store_id, type, `on_hand_delta`, `reserved_delta`, `on_hand_after`, `reserved_after`, reason, reference_type, reference_id, actor_user_id, created_at
   - Types: `OPENING`, `RECEIPT`, `ADJUSTMENT`, `RESERVE`, `RELEASE`, `SALE`, `TRANSFER_OUT`, `TRANSFER_IN`, `RETURN_RESTOCK`, `RTO_RESTOCK`, `COUNT_CORRECTION`
-  - A trigger rejects UPDATE and DELETE.
+  - Reference types: `ORDER`, `SHIPMENT`, `RETURN`, `STOCK_RECEIPT`, `STOCK_TRANSFER`, `STOCK_COUNT`. `reference_id` can point at any of these tables, so it has no foreign key.
+  - `ADJUSTMENT` rows must have a reason.
+  - A trigger rejects UPDATE, DELETE and TRUNCATE. The same trigger protects `order_events` and `audit_log`. To reset a development database, recreate it; these tables cannot be emptied.
   - Invariant: for every (variant, store), `on_hand = SUM(on_hand_delta)` and `reserved = SUM(reserved_delta)`.
 - `suppliers` – name, contact, is_active (simple master list; there are no purchase orders in v1)
 - `stock_receipts`, `stock_receipt_lines` – store_id, supplier_id, reference (supplier invoice / delivery note no.), received_by, received_at, variant_id, quantity (US-18). Each line produces a `RECEIPT` ledger row.
 - `stock_transfers`, `stock_transfer_lines` – from_store, to_store, status, quantities requested / dispatched / received
-- `stock_counts`, `stock_count_lines` – variant_id, counted_qty, `expected_qty_at_entry`, entered_at
-- `low_stock_alerts` – variant_id, store_id, status (`OPEN` | `CLEARED`)
+- `stock_counts`, `stock_count_lines` – store_id, status (`OPEN` | `APPROVED` | `CANCELLED`), created_by, approved_by, approved_at, variant_id, counted_qty, `expected_qty_at_entry`, entered_at
+- `low_stock_alerts` – variant_id, store_id, status (`OPEN` | `CLEARED`), cleared_at; at most one open alert per variant and store
 
 ### Orders
-- `carts`, `cart_items` – customer_id, variant_id, quantity. **Carts never reserve stock.**
-- `orders` – order_number (per-retailer sequence), customer_id (nullable for walk-in), channel (`WEB` | `POS`), fulfilment_type (`DELIVERY` | `PICKUP`), status, delivery_address (jsonb snapshot), delivery_pincode, pickup_store_id, totals, `idempotency_key`, `request_hash`
+- `carts`, `cart_items` – customer_id (one cart per customer), variant_id, quantity. **Carts never reserve stock.**
+- `customer_addresses` – customer_id, recipient_name, phone, line1, line2, city, state, pincode (US-32). Orders copy the address, so later edits do not change old orders.
+- `orders` – order_number (from `retailers.next_order_number`, unique per retailer; null only inside the checkout transaction), customer_id (nullable for walk-in), channel (`WEB` | `POS`), fulfilment_type (`DELIVERY` | `PICKUP`), status, delivery_address (jsonb snapshot), delivery_pincode, pickup_store_id, total_minor, `idempotency_key`, `request_hash`
   - Unique (retailer_id, idempotency_key)
+  - A deferred constraint trigger runs at COMMIT and rejects an order that still has no `order_number`. It must re-read the row from `orders`: `NEW` holds the values from when the statement ran, so for the checkout INSERT it is always null.
+  - CHECKs: `WEB` orders have a customer; `POS` orders are `PICKUP`; `DELIVERY` has an address and no pickup store, `PICKUP` has a pickup store and no address
 - `order_lines` – order_id, variant_id, sku, name, size, colour, quantity, unit_price_minor (all snapshots)
 - `order_events` – order_id, shipment_id (nullable), event, from_status, to_status, actor, note
 
 ### Fulfilment (shipment is the unit of work)
-- `shipments` – order_id, store_id (**nullable while unallocated**), status, allocated_by (`AUTO` | user_id), claimed_by, courier_name, tracking_number, packed_at, dispatched_at, delivered_at, failure_reason
+- `shipments` – order_id, store_id (**nullable while unallocated**), status, allocated_by (user_id; null = automatic), claimed_by, courier_name, tracking_number, packed_at, dispatched_at, delivered_at, failure_reason
 - `shipment_lines` – shipment_id, order_line_id, variant_id, quantity, picked_quantity
 
 An order has one shipment unless the retailer allows splits. The order status is a roll-up of its shipments (section 7), so split shipments need no special cases.
@@ -192,20 +200,30 @@ An order has one shipment unless the retailer allows splits. The order status is
 ### Returns
 - `returns` – order_id, status, reason, requested_by, receiving_store_id
 - `return_lines` – return_id, order_line_id, quantity, condition (`RESTOCKABLE` | `DAMAGED`), restocked_at
-- `refunds` – return_id, amount_minor, outcome, recorded_by (US-69 only records what staff decided, e.g. refunded in store or by cash; no money moves through StoreFlow)
+- `refunds` – return_id (one per return), outcome (`REFUNDED` | `NOT_REFUNDED`), amount_minor (0 when not refunded), note, recorded_by (US-69 only records what staff decided, e.g. refunded in store or by cash; no money moves through StoreFlow)
+
+### Checks the code must make
+The database cannot check these, because each one compares rows in different tables. The story that writes the row makes the check, inside the same transaction, and has a test for it.
+
+| Check | Where |
+|---|---|
+| The quantity returned for an order line, added up across all its returns except `REJECTED` ones, is never more than the quantity bought. Lock the order line first (`SELECT ... FOR UPDATE`), so two requests at the same time cannot both pass. | US-63 |
+| Every return line's order line belongs to the return's order. | US-63 |
+| Every shipment line's order line belongs to the shipment's order. | Allocation (F-07) and any story that creates or changes shipment lines |
+| A refund is never more than the returned items cost: the sum of returned quantity x `order_lines.unit_price_minor`. | US-69 |
 
 ### Platform
-- `idempotency_keys` – key, scope, request_hash, response, expires_at (for stock-moving endpoints other than order creation)
-- `audit_log` – actor, action, entity, entity_id, before, after (roles, prices, store status, settings)
-- `notifications` – recipient, channel, template, status, sent_at
+- `idempotency_keys` – key, scope, request_hash, response, expires_at; unique (retailer_id, scope, key) (for stock-moving endpoints other than order creation)
+- `audit_log` – actor, action, entity, entity_id, before, after (roles, prices, store status, settings). Store only the changed fields, never password or token hashes.
+- `notifications` – recipient (email or phone), channel (`EMAIL` | `SMS`), template, dedupe_key, status (`PENDING` | `SENT` | `FAILED`), sent_at. Unique (retailer_id, channel, dedupe_key), so a job that runs twice cannot create the same message twice. The message text is not stored, because it can contain a reset or invitation link.
 - pg-boss creates its own `pgboss` schema for jobs.
 
 ### Fashion specifics
-- **Variant matrix (US-14):** the admin picks sizes from the product's size scale and a list of colours; the system generates one variant per size × colour with a SKU pattern like `SHIRT123-BLU-M`. Individual combinations can be switched off.
+- **Variant matrix (US-14):** the admin picks sizes from the product's size scale and a list of colours; the system generates one variant per size × colour with a SKU pattern like `SHIRT123-BLU-M`, where `SHIRT123` is the product's `style_code`. Individual combinations can be switched off.
 - **Size order:** always sort by `size_rank`, never alphabetically (otherwise `L` comes before `M`).
 - **Stock grid (US-20):** stock is shown as a size × store grid for each colour, the way store staff think about it. This one query and screen is the core of the demo.
 - **Pricing:** MRP and selling price are both stored; the discount shown to customers is derived, never stored.
-- **Returns (US-63 to US-67):** reasons include `SIZE_TOO_SMALL`, `SIZE_TOO_LARGE`, `NOT_AS_PICTURED`, `DEFECTIVE`. A size exchange is handled as a return plus a new order for the other size, with no new story needed; the size reasons feed the fulfilment and sales reports.
+- **Returns (US-63 to US-67):** reasons include `SIZE_TOO_SMALL`, `SIZE_TOO_LARGE`, `NOT_AS_PICTURED`, `DEFECTIVE`, `OTHER`. A size exchange is handled as a return plus a new order for the other size, with no new story needed; the size reasons feed the fulfilment and sales reports.
 - **Seed data:** about 200 products across shirts, t-shirts, jeans, dresses and footwear, each with 4 to 6 sizes and 2 to 4 colours (roughly 2,000 variants), spread unevenly over 1 warehouse and 5 stores in Bangalore so that size gaps, transfers and reallocation show up naturally in the demo.
 
 ---
@@ -230,8 +248,11 @@ BEGIN
     -> ROLLBACK, respond 409 INSUFFICIENT_STOCK with the lines that are short
   insert shipment(s), order_events
   status = CONFIRMED; enqueue jobs in this transaction
+  take the order number and set it on the order (last step before COMMIT)
 COMMIT
 ```
+
+- **Take the order number as late as possible.** `UPDATE retailers SET next_order_number = next_order_number + 1 ... RETURNING` locks the retailer's row until COMMIT, so every other checkout of that retailer waits from that point. The order is therefore inserted with `order_number` null and gets its number as the last step, after stock is reserved. A rolled-back checkout also rolls back the counter, so numbers have no gaps.
 
 - The customer is never charged for an order that has no reservation. Checkout fails cleanly instead.
 - The ATP read only ranks stores. The conditional UPDATE is the only thing that decides.
@@ -279,7 +300,7 @@ Each count line stores `expected_qty_at_entry` (system `on_hand` when the line w
 Staff create an order with `channel = POS`, `fulfilment_type = PICKUP`, the store fixed to their own, customer optional. It reserves without safety stock and is immediately completed with a `SALE`. Implemented as `POST /pos/orders` over US-33 and US-55.
 
 ### Rule 9: Tenant isolation
-`retailer_id` always comes from the session. A repository helper adds it to every query, and an integration test checks that one retailer cannot read or write another's data. Postgres Row Level Security is a Stage 3 hardening step; if added, the app connects as a non-owner role and tables use `FORCE ROW LEVEL SECURITY`.
+`retailer_id` always comes from the session. A repository helper adds it to every query, composite foreign keys (section 5) stop rows of different retailers from being linked, and an integration test checks that one retailer cannot read or write another's data. Postgres Row Level Security is a Stage 3 hardening step; if added, the app connects as a non-owner role and tables use `FORCE ROW LEVEL SECURITY`.
 
 ---
 
@@ -345,6 +366,8 @@ Side effects that need not be atomic with the business change run as pg-boss job
 | `ledger.verify` (nightly) | Rule 3 |
 | `courier.create-shipment` (simulated tracking number) | US-52, US-58 |
 
+**Never put a raw reset or invitation link, or its token, in job data.** pg-boss saves job data in the database, so that would break the rule of storing only token hashes (section 11). The job carries only an id; the handler creates the token, saves its hash and sends the link. A retry creates a new token and replaces the old hash.
+
 Handlers are idempotent, retry with backoff, and land in a dead-letter queue after 5 failures, which is logged and sent to Sentry. Adapters (`NotificationChannel`, `CourierGateway`) are interfaces with simulated implementations chosen by config.
 
 ---
@@ -388,7 +411,7 @@ Pagination `?page=&pageSize=` returning `{ items, total }`. OpenAPI served at `/
 | Place / cancel / track own orders and returns | n/a | n/a | n/a | yes |
 | Reports and audit | all | own stores | no | no |
 
-**Controls:** argon2id; sessions stored hashed and revocable; rate limits on login, password reset and checkout; same-origin cookies plus an Origin check on mutating requests; Zod on every input; parameterised queries only; CSV import limited by size and row count with a per-row error report; secrets only in environment variables; no PII in logs; Dependabot and `pnpm audit` in CI.
+**Controls:** argon2id; session, password reset and invitation tokens stored only as hashes; sessions revocable; rate limits on login, password reset and checkout; same-origin cookies plus an Origin check on mutating requests; Zod on every input; parameterised queries only; CSV import limited by size and row count with a per-row error report; secrets only in environment variables; no PII in logs; Dependabot and `pnpm audit` in CI.
 
 ---
 

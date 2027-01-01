@@ -10,7 +10,7 @@ export async function createApp(env: Env): Promise<NestFastifyApplication> {
     AppModule.register(env),
     new FastifyAdapter(),
   );
-  // Everything lives under /api/v1 except /health, which Kubernetes calls directly.
-  app.setGlobalPrefix('api/v1', { exclude: ['health'] });
+  // Everything lives under /api/v1 except /health and /ready, which Kubernetes calls directly.
+  app.setGlobalPrefix('api/v1', { exclude: ['health', 'ready'] });
   return app;
 }
