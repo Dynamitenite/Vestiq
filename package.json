@@ -14,8 +14,8 @@
     "typecheck": "pnpm build:shared && pnpm -r typecheck",
     "test": "pnpm build:shared && vitest run",
     "test:ui": "playwright test",
-    "db:migrate": "pnpm --filter @storeflow/api db:migrate",
-    "db:seed": "pnpm --filter @storeflow/api db:seed",
+    "db:migrate": "pnpm build:shared && pnpm --filter @storeflow/api db:migrate",
+    "db:seed": "pnpm build:shared && pnpm --filter @storeflow/api db:seed",
     "format": "prettier --write ."
   },
   "devDependencies": {
