@@ -86,7 +86,7 @@ Issue numbers were read from the GitHub Project board on 2026-12-16; verify befo
 | US-66 | Inspect Returned Items | priyadharsinee275 | returns | 2 | #378 |  |
 | US-67 | Restock Approved Returned Items | Dynamitenite | returns | 2 | #379 | Ledger RETURN_RESTOCK; emits return.restocked. Only RESTOCKABLE condition. |
 | US-68 | Track My Return Request | Mahalingam-S | returns | 3 | #380 |  |
-| US-69 | Record the Refund Outcome of a Return | priyadharsinee275 | returns | 2 | #381 | Records the outcome only; no money moves through StoreFlow. |
+| US-69 | Record the Refund Outcome of a Return | priyadharsinee275 | returns | 2 | #381 | Records the outcome only; no money moves through Vestiq. |
 | US-70 | View Store Inventory Summary | Dynamitenite | reports | 2 | #382 |  |
 | US-71 | View Sales by Store and Date | Mahalingam-S | reports | 3 | #383 |  |
 | US-72 | Monitor Fulfillment Performance | priyadharsinee275 | reports | 2 | #384 |  |
