@@ -12,6 +12,7 @@ export const ERROR_STATUS = {
   INVALID_TRANSITION: 409,
   RATE_LIMITED: 429,
   INTERNAL_ERROR: 500,
+  SERVICE_BUSY: 503,
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_STATUS;
