@@ -82,6 +82,38 @@ describe('SessionService', () => {
     expect(await service.find(laptop)).toMatchObject({ id: user.id });
   });
 
+  it('revokes every session of one user, and of nobody else', async () => {
+    const [phone, laptop] = [await service.create(user), await service.create(user)];
+    // At the same retailer, so only the user id can tell the two apart.
+    const [other] = await test.db
+      .insert(users)
+      .values({
+        retailerId: user.retailerId,
+        email: 'ravi@example.com',
+        passwordHash: 'not-a-real-hash',
+        name: 'Ravi',
+        role: 'CUSTOMER',
+      })
+      .returning();
+    const otherToken = await service.create(other!);
+
+    await test.db.transaction((tx) => service.revokeAll(tx, user));
+
+    expect(await service.find(phone)).toBeUndefined();
+    expect(await service.find(laptop)).toBeUndefined();
+    expect(await service.find(otherToken)).toMatchObject({ id: other!.id });
+  });
+
+  it('keeps the sessions if the transaction around revokeAll fails', async () => {
+    const token = await service.create(user);
+    const failing = test.db.transaction(async (tx) => {
+      await service.revokeAll(tx, user);
+      throw new Error('something later failed');
+    });
+    await expect(failing).rejects.toThrow('something later failed');
+    expect(await service.find(token)).toMatchObject({ id: user.id });
+  });
+
   it('lists the stores the user is assigned to', async () => {
     await test.db.insert(userStoreAssignments).values({
       retailerId: shop.retailerId,
