@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import type { Env, LoginInput, UserRole } from '@vestiq/shared';
+import type { Env, LoginInput, RegisterInput, UserRole } from '@vestiq/shared';
 import { eq } from 'drizzle-orm';
 import { AppError } from '../../common/errors.js';
 import { tenantDb } from '../../common/tenant-db.js';
@@ -31,5 +31,20 @@ export class AuthService {
     }
     const token = await this.sessions.create(user);
     return { token, role: user.role };
+  }
+
+  /** Creates a customer. Staff accounts come from invitations (US-05). */
+  async register({ name, email, password }: RegisterInput): Promise<void> {
+    const shop = tenantDb(this.db, this.env.DEFAULT_RETAILER_ID);
+    const passwordHash = await hashPassword(password);
+    // No "is this email free?" check first: two requests at the same moment would both pass it.
+    const created = await shop
+      .insert(users, { name, email, passwordHash, role: 'CUSTOMER' })
+      .onConflictDoNothing({ target: [users.retailerId, users.email] })
+      .returning({ id: users.id });
+    if (created.length === 0) {
+      const message = 'An account with this email already exists';
+      throw new AppError('CONFLICT', message, { fields: { email: message } });
+    }
   }
 }
