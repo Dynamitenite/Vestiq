@@ -1,5 +1,6 @@
 import { loadEnv, loadRootEnv } from '@vestiq/shared';
 import { createDatabase } from './database.module.js';
+import { DEMO_PINCODES, DEMO_STORES } from './demo-stores.js';
 import { DEMO_PASSWORD, DEMO_USERS, seedDemo } from './seed-demo.js';
 
 loadRootEnv();
@@ -16,3 +17,5 @@ try {
 }
 console.log(`Demo users, all with the password ${DEMO_PASSWORD}:`);
 for (const { email, role } of DEMO_USERS) console.log(`  ${email} (${role})`);
+console.log(`Demo stores, and ${DEMO_PINCODES.length} pincodes:`);
+for (const { code, name, pincode } of DEMO_STORES) console.log(`  ${code} ${name} (${pincode})`);
