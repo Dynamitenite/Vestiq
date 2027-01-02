@@ -32,6 +32,16 @@ test.describe('a customer', () => {
     await expectProfile(page, 'Asha Kumar', '+919876543210');
   });
 
+  test('removes the phone by clearing the field', async ({ page }) => {
+    await page.goto('/account/profile');
+    await page.getByTestId('profile-phone').fill('');
+    await page.getByTestId('profile-submit').click();
+    await expect(page.getByTestId('profile-saved')).toHaveText('Your changes are saved');
+
+    await page.reload();
+    await expectProfile(page, 'Demo Customer', '');
+  });
+
   test('an invalid phone shows an error and changes nothing', async ({ page }) => {
     await page.goto('/account/profile');
     await page.getByTestId('profile-name').fill('Somebody Else');
