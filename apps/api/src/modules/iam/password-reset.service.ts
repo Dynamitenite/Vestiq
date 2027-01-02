@@ -1,12 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { Env } from '@vestiq/shared';
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import type { Env, ResetPasswordInput } from '@vestiq/shared';
+import { and, eq, gt, isNull, sql } from 'drizzle-orm';
+import { AppError } from '../../common/errors.js';
 import { tenantDb } from '../../common/tenant-db.js';
 import { withTransaction } from '../../common/transaction.js';
 import { DB, type Database } from '../../db/database.module.js';
 import { passwordResetTokens, users } from '../../db/schema.js';
 import { ENV } from '../../env.token.js';
 import { NotificationChannel } from '../notifications/notification-channel.js';
+import { hashPassword } from './password.js';
+import { SessionService } from './session.service.js';
 import { createToken, hashToken } from './token.js';
 
 const LINK_MINUTES = 30;
@@ -18,6 +21,7 @@ export class PasswordResetService {
     @Inject(ENV)
     private readonly env: Pick<Env, 'DEFAULT_RETAILER_ID' | 'SESSION_SECRET' | 'WEB_ORIGIN'>,
     private readonly notifications: NotificationChannel,
+    private readonly sessions: SessionService,
   ) {}
 
   /**
@@ -57,4 +61,40 @@ export class PasswordResetService {
       text: `Open this link within ${LINK_MINUTES} minutes to choose a new password: ${link}`,
     });
   }
+
+  /**
+   * Uses the link once to set a new password, and signs the user out on every device.
+   * Every refusal looks the same, so a link tells nobody anything about the account.
+   */
+  async reset({ token, password }: Pick<ResetPasswordInput, 'token' | 'password'>): Promise<void> {
+    // Before the transaction, because it is slow on purpose and would hold the locks.
+    const passwordHash = await hashPassword(password);
+    await withTransaction(this.db, async (tx) => {
+      const shop = tenantDb(tx, this.env.DEFAULT_RETAILER_ID);
+      // Checks the link and uses it up in one statement, so two requests cannot both pass.
+      const [link] = await shop
+        .update(
+          passwordResetTokens,
+          { usedAt: sql`now()` },
+          and(
+            eq(passwordResetTokens.tokenHash, hashToken(token, this.env.SESSION_SECRET)),
+            isNull(passwordResetTokens.usedAt),
+            gt(passwordResetTokens.expiresAt, sql`now()`),
+          )!,
+        )
+        .returning({ userId: passwordResetTokens.userId });
+      if (!link) throw linkNotValid();
+
+      // The account can have been disabled after the link was sent.
+      const [user] = await shop
+        .update(users, { passwordHash }, and(eq(users.id, link.userId), eq(users.isActive, true))!)
+        .returning({ id: users.id, retailerId: users.retailerId });
+      if (!user) throw linkNotValid();
+
+      await this.sessions.revokeAll(tx, user);
+    });
+  }
 }
+
+const linkNotValid = () =>
+  new AppError('BAD_REQUEST', 'This reset link has expired or was already used');
