@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loginSchema, registerSchema } from './auth.js';
+import { forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema } from './auth.js';
 
 const messages = (input: unknown) =>
   loginSchema.safeParse(input).error?.issues.map((issue) => issue.message);
@@ -84,5 +84,46 @@ describe('registerSchema', () => {
       'Choose a password',
       'Enter the password again',
     ]);
+  });
+});
+
+describe('forgotPasswordSchema', () => {
+  it('cleans the email, so it finds the account whatever the capitals', () => {
+    expect(forgotPasswordSchema.parse({ email: ' Asha@Example.com ' })).toEqual({
+      email: 'asha@example.com',
+    });
+  });
+
+  it('rejects text that is not an email', () => {
+    expect(forgotPasswordSchema.safeParse({ email: 'asha' }).success).toBe(false);
+  });
+});
+
+describe('resetPasswordSchema', () => {
+  const valid = { token: 'abc', password: ' new password ', confirmPassword: ' new password ' };
+  const errors = (changes: object) =>
+    resetPasswordSchema
+      .safeParse({ ...valid, ...changes })
+      .error?.issues.map(({ path, message }) => [path.join('.'), message]);
+
+  it('leaves the token and the password exactly as they came', () => {
+    expect(resetPasswordSchema.parse(valid)).toEqual(valid);
+  });
+
+  it('has the same password rules as registration', () => {
+    expect(errors({ password: 'x'.repeat(7), confirmPassword: 'x'.repeat(7) })).toEqual([
+      ['password', 'Use at least 8 characters'],
+    ]);
+    expect(errors({ confirmPassword: 'something else' })).toEqual([
+      ['confirmPassword', 'The passwords do not match'],
+    ]);
+  });
+
+  it.each([
+    ['missing', undefined, 'This reset link is not complete'],
+    ['empty', '', 'This reset link is not complete'],
+    ['far too long', 'x'.repeat(201), 'This reset link is not valid'],
+  ])('rejects a token that is %s', (_name, token, message) => {
+    expect(errors({ token })).toEqual([['token', message]]);
   });
 });

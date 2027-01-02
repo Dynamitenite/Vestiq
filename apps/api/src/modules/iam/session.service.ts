@@ -1,12 +1,13 @@
-import { createHmac, randomBytes } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import type { Env } from '@vestiq/shared';
 import { and, eq, gt, isNull, sql } from 'drizzle-orm';
 import type { SessionUser } from '../../common/auth.js';
 import { tenantDb } from '../../common/tenant-db.js';
+import type { Tx } from '../../common/transaction.js';
 import { DB, type Database } from '../../db/database.module.js';
 import { sessions, userStoreAssignments, users } from '../../db/schema.js';
 import { ENV } from '../../env.token.js';
+import { createToken, hashToken } from './token.js';
 
 export const SESSION_DAYS = 7;
 
@@ -19,7 +20,7 @@ export class SessionService {
 
   /** Starts a session. The returned token goes into the cookie and is not kept anywhere else. */
   async create(user: { id: string; retailerId: string }): Promise<string> {
-    const token = randomBytes(32).toString('base64url');
+    const token = createToken();
     await tenantDb(this.db, user.retailerId).insert(sessions, {
       userId: user.id,
       tokenHash: this.hash(token),
@@ -66,8 +67,19 @@ export class SessionService {
       .where(and(eq(sessions.tokenHash, this.hash(token)), isNull(sessions.revokedAt)));
   }
 
-  /** The token is long and random, so a fast hash is safe here. Passwords need the slow one. */
+  /**
+   * Signs the user out on every device. Call it in the transaction that changes the password,
+   * so that either both happen or neither does.
+   */
+  async revokeAll(tx: Tx, user: { id: string; retailerId: string }): Promise<void> {
+    await tenantDb(tx, user.retailerId).update(
+      sessions,
+      { revokedAt: sql`now()` },
+      and(eq(sessions.userId, user.id), isNull(sessions.revokedAt))!,
+    );
+  }
+
   private hash(token: string): string {
-    return createHmac('sha256', this.env.SESSION_SECRET).update(token).digest('hex');
+    return hashToken(token, this.env.SESSION_SECRET);
   }
 }
