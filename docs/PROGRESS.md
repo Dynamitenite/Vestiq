@@ -4,15 +4,15 @@ Living status file. Update it at the end of every story or foundation task (it i
 
 ## Snapshot (update this block each time)
 - **Date:** 2027-01-02
-- **Phase:** Stage 0 (foundation) in progress; F-01 to F-04 and US-01 merged; US-04 has an open pull request, waiting for review.
-- **Repo state:** monorepo skeleton with web, API, worker and local Postgres, all 37 tables with migrations and triggers, `/ready`, database tests, the shared helpers in `apps/api/src/common/`, login with sessions, roles and permissions, and a profile page for customers. No stock or order logic yet.
+- **Phase:** Stage 0 (foundation) in progress; F-01 to F-04, US-01 and US-04 merged; US-02 has an open pull request, waiting for review.
+- **Repo state:** monorepo skeleton with web, API, worker and local Postgres, all 37 tables with migrations and triggers, `/ready`, database tests, the shared helpers in `apps/api/src/common/`, login with sessions, roles and permissions, customer registration (on its branch), and a profile page for customers. No stock or order logic yet.
 - **Board state (GitHub Project):** US-01, 02, 03, 04, 05, 06, 07, 08, 09, 10 (Epic 1) are In Progress, still assigned round-robin; the other 65 are To do. The target division in `docs/STORY_MAP.md` has not yet been applied to the board.
 - **Blockers / decisions pending:** see "Open questions" in `docs/PROJECT_CONTEXT.md`.
 
 ## Next actions (in order)
 1. Reassign GitHub issues to match `docs/STORY_MAP.md` (Epic 1 stories in progress stay with current owners).
 2. Create GitHub issues for foundation tasks F-01 to F-12.
-3. Dynamitenite: F-06 and F-07 (F-01 to F-04 and US-01 are merged, US-04 is in review). priyadharsinee275: F-05 seed, F-09 shipment state table, F-10 job runner, F-12 DevOps Tier 1, in parallel.
+3. Dynamitenite: F-06 and F-07 (F-01 to F-04, US-01 and US-04 are merged). priyadharsinee275: F-05 seed, F-09 shipment state table, F-10 job runner, F-12 DevOps Tier 1, in parallel.
 4. Stage 1 (26 stories) as one thin end-to-end slice. Merge order for checkout: F-06, then US-40/41/42 as `allocateAndReserve` (F-07), then US-33.
 5. DevOps Tier 1 running on staging by the end of Stage 1. The course requires the full toolchain (Terraform, Ansible, Docker, Kubernetes, Argo CD, GitHub Template Repos), so tiers 2 to 4 are mandatory, not stretch; plan them from Stage 1 onward.
 
@@ -22,10 +22,12 @@ Living status file. Update it at the end of every story or foundation task (it i
 | 0 Foundation | F-01 to F-12 | In progress (F-01 to F-04 done) |
 | 1 One delivery order end to end | 26 | Epic 1 partly in progress |
 | 2 Pickup, transfers, exceptions, returns | 29 | Not started |
-| 3 Polish | 20 | US-04 in review, the others not started |
+| 3 Polish | 20 | US-04 done, the others not started |
 
 ## Log
 Format: `YYYY-MM-DD | who | US-xx or F-xx | what | PR link | notes for the next person`
+
+- 2027-01-02 | Dynamitenite | US-02 | Customer registration: page `/register`, `POST /auth/register`, limit of 30 registrations per address in 15 minutes, links from the home and login pages. priyadharsinee275 remains the owner and reviewer; Dynamitenite is implementing it | https://github.com/Dynamitenite/Vestiq/pull/8 | **Everyone:** no migration, no new package. Registering does not sign in: the customer goes to `/login?registered=1`. For pages without a sign-in, use `AuthPage` (`components/auth-page.tsx`). When the API refuses a form, `error.fields` of `ApiError` has the message for each field. **US-03, US-05:** move the password rule out of `registerSchema` (`packages/shared/src/auth.ts`) and share it; `nameSchema` is in `profile.ts`. **US-05:** an invited email can already have a customer account, because an email is unique per retailer.
 
 - 2027-01-02 | Dynamitenite | US-04 | My Profile page at `/account/profile`, `PATCH /me`, `phone` in `GET /me`, new permission `profile.edit` (customers only). Also fixed: inputs turned grey when the computer uses dark mode | https://github.com/Dynamitenite/Vestiq/pull/7 | **Everyone:** no migration, no new package. For forms in `apps/web`, use `FormField` (`components/form-field.tsx`) and the helpers in `lib/form.ts`; `patchApi` is next to `postApi`. In browser tests, use `signIn` from `tests/e2e/sign-in.ts`. The `dark:` styles are off until Vestiq has a dark theme. **US-32:** use `phoneSchema` from `@vestiq/shared` for the phone of an address; it allows an empty one, so check for null if the phone is required there. **US-59 to US-62:** `users.phone` can be null.
 

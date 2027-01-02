@@ -18,15 +18,18 @@ export const phoneSchema = z
     return z.NEVER;
   });
 
+/** The name of a person. */
+export const nameSchema = z
+  .string('Enter your name')
+  .trim()
+  .min(1, 'Enter your name')
+  .max(100, 'This name is too long')
+  // Invisible characters such as line breaks. Postgres refuses to store some of them.
+  .regex(/^\P{Cc}*$/u, 'This name contains characters that are not allowed');
+
 /** What a customer can change about themselves. The API and the form both check it with this. */
 export const profileSchema = z.object({
-  name: z
-    .string('Enter your name')
-    .trim()
-    .min(1, 'Enter your name')
-    .max(100, 'This name is too long')
-    // Invisible characters such as line breaks. Postgres refuses to store some of them.
-    .regex(/^\P{Cc}*$/u, 'This name contains characters that are not allowed'),
+  name: nameSchema,
   phone: phoneSchema,
 });
 

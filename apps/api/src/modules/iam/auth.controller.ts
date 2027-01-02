@@ -1,10 +1,18 @@
 import { Body, Controller, HttpCode, Inject, Ip, Post, Req, Res } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { type Env, type LoginInput, loginSchema, type UserRole } from '@vestiq/shared';
+import {
+  type Env,
+  type LoginInput,
+  loginSchema,
+  type RegisterInput,
+  registerSchema,
+  type UserRole,
+} from '@vestiq/shared';
 import { Public } from '../../common/auth.js';
 import { ENV } from '../../env.token.js';
 import { AuthService } from './auth.service.js';
 import { LoginLimiter } from './login-limiter.js';
+import { RegisterLimiter } from './register-limiter.js';
 import {
   type CookieReply,
   type CookieRequest,
@@ -21,6 +29,7 @@ export class AuthController {
     private readonly auth: AuthService,
     private readonly sessions: SessionService,
     private readonly limiter: LoginLimiter,
+    private readonly registerLimiter: RegisterLimiter,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -37,6 +46,17 @@ export class AuthController {
     );
     reply.setCookie(SESSION_COOKIE, token, sessionCookieOptions(this.env));
     return { role };
+  }
+
+  /** Does not sign in: the web app sends the new customer to the login page. */
+  @Post('register')
+  @ApiOperation({ summary: 'Create a customer account (US-02)' })
+  async register(
+    @Body({ schema: registerSchema }) input: RegisterInput,
+    @Ip() address: string,
+  ): Promise<void> {
+    this.registerLimiter.take(address);
+    await this.auth.register(input);
   }
 
   /** Also succeeds without a session: the result the user wants is already there. */

@@ -11,6 +11,11 @@ export class ApiError extends Error {
   ) {
     super(message);
   }
+
+  /** The message for each wrong field, if the API named any. */
+  get fields(): Record<string, string | undefined> {
+    return (this.details.fields ?? {}) as Record<string, string | undefined>;
+  }
 }
 
 export const postApi = <T>(path: string, body?: object) => callApi<T>('POST', path, body);

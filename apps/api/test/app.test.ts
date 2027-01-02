@@ -48,7 +48,12 @@ describe('api skeleton', () => {
     const res = await request(app.getHttpServer()).get('/api/docs/json');
     expect(res.status).toBe(200);
     expect(Object.keys(res.body.paths)).toEqual(
-      expect.arrayContaining(['/api/v1/auth/login', '/api/v1/auth/logout', '/api/v1/me']),
+      expect.arrayContaining([
+        '/api/v1/auth/login',
+        '/api/v1/auth/logout',
+        '/api/v1/auth/register',
+        '/api/v1/me',
+      ]),
     );
     const { schema } =
       res.body.paths['/api/v1/auth/login'].post.requestBody.content['application/json'];
@@ -56,6 +61,9 @@ describe('api skeleton', () => {
       required: ['email', 'password'],
       properties: { email: { type: 'string' }, password: { type: 'string', maxLength: 200 } },
     });
+    const register =
+      res.body.paths['/api/v1/auth/register'].post.requestBody.content['application/json'];
+    expect(register.schema.required).toEqual(['name', 'email', 'password', 'confirmPassword']);
     const profile = res.body.paths['/api/v1/me'].patch.requestBody.content['application/json'];
     expect(profile.schema.required).toEqual(['name', 'phone']);
   });

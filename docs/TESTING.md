@@ -43,6 +43,7 @@ pnpm test:ui
 - Locate elements with `page.getByTestId(...)`. Every interactive element needs a `data-testid`.
 - `pnpm exec playwright codegen http://localhost:3000` records a first draft. Add assertions before committing.
 - `us-01-login.spec.ts` enters one wrong password per run. After 10 in 15 minutes the login limit answers instead; restart the API to reset it.
+- `us-02-register.spec.ts` adds one customer (`us-02-...@vestiq.test`) to the database per run, and uses 2 of the 30 registrations allowed in 15 minutes; restart the API to reset the count.
 - `us-04-profile.spec.ts` changes the name and phone of `customer@vestiq.test`. `pnpm db:seed` resets them.
 
 ## Seed users
