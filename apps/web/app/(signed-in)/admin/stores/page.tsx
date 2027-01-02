@@ -1,6 +1,7 @@
 import type { Store } from '@vestiq/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 import { getApi, requireRole } from '@/lib/session';
 
 export const metadata: Metadata = { title: 'Stores | Vestiq' };
@@ -17,9 +18,16 @@ export default async function StoresPage() {
       >
         Back to the dashboard
       </Link>
-      <h1 data-testid="stores-title" className="mt-4 text-3xl font-semibold tracking-tight">
-        Stores
-      </h1>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+        <h1 data-testid="stores-title" className="text-3xl font-semibold tracking-tight">
+          Stores
+        </h1>
+        <Button asChild>
+          <Link href="/admin/stores/new" data-testid="stores-add">
+            Add store
+          </Link>
+        </Button>
+      </div>
       {items.length === 0 ? (
         <p data-testid="stores-empty" className="text-muted-foreground mt-3">
           There are no stores yet.
