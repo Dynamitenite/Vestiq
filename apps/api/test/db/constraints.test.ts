@@ -7,6 +7,7 @@ import {
   orders,
   stockLevels,
   stockMovements,
+  stores,
   userStoreAssignments,
 } from '../../src/db/schema.js';
 import { createShop, createTestDatabase, expectRejected } from './test-database.js';
@@ -50,6 +51,30 @@ describe('tenant isolation', () => {
     await expectRejected(assign(otherShop.storeId), {
       constraint: 'user_store_assignments_store_fk',
     });
+  });
+});
+
+describe('stores', () => {
+  const save = (code: string, from = shop) =>
+    test.db.insert(stores).values({
+      retailerId: from.retailerId,
+      name: 'Gandhipuram',
+      code,
+      type: 'STORE',
+      address: 'Cross Cut Road',
+      pincode: '641012',
+      lat: 11.02,
+      lng: 76.97,
+    });
+
+  it('accepts the same code at two retailers, rejects it twice at one', async () => {
+    await save('GDP');
+    await save('GDP', otherShop);
+    await expectRejected(save('GDP'), { constraint: 'stores_retailer_code_unique' });
+  });
+
+  it('rejects a code that is not in capitals', async () => {
+    await expectRejected(save('gdp'), { constraint: 'stores_code_uppercase_check' });
   });
 });
 

@@ -3,16 +3,16 @@
 Living status file. Update it at the end of every story or foundation task (it is part of the definition of done). Newest entries at the top of the log. Keep it factual: what changed, where, what the next person must know.
 
 ## Snapshot (update this block each time)
-- **Date:** 2027-01-02
-- **Phase:** Stage 0 (foundation) in progress; F-01 to F-04, US-01, US-02 and US-04 merged; US-03 has an open pull request, waiting for review.
-- **Repo state:** monorepo skeleton with web, API, worker and local Postgres, all 37 tables with migrations and triggers, `/ready`, database tests, the shared helpers in `apps/api/src/common/`, login with sessions, roles and permissions, customer registration, password reset (on its branch), and a profile page for customers. No stock or order logic yet.
+- **Date:** 2027-01-03
+- **Phase:** Stage 0 (foundation) in progress; F-01 to F-04, US-01 to US-04 merged; US-08 has an open pull request, waiting for review.
+- **Repo state:** monorepo skeleton with web, API, worker and local Postgres, all 37 tables with migrations and triggers, `/ready`, database tests, the shared helpers in `apps/api/src/common/`, login with sessions, roles and permissions, customer registration, password reset, a profile page for customers, and a store directory with an Add Store form (on its branch). No stock or order logic yet.
 - **Board state (GitHub Project):** US-01, 02, 03, 04, 05, 06, 07, 08, 09, 10 (Epic 1) are In Progress, still assigned round-robin; the other 65 are To do. The target division in `docs/STORY_MAP.md` has not yet been applied to the board.
 - **Blockers / decisions pending:** see "Open questions" in `docs/PROJECT_CONTEXT.md`.
 
 ## Next actions (in order)
 1. Reassign GitHub issues to match `docs/STORY_MAP.md` (Epic 1 stories in progress stay with current owners).
 2. Create GitHub issues for foundation tasks F-01 to F-12.
-3. Dynamitenite: F-06 and F-07 (F-01 to F-04, US-01, US-02 and US-04 are merged). priyadharsinee275: F-05 seed, F-09 shipment state table, F-10 job runner, F-12 DevOps Tier 1, in parallel.
+3. Dynamitenite: F-06 and F-07 (F-01 to F-04 and US-01 to US-04 are merged). priyadharsinee275: the rest of F-05 seed, F-09 shipment state table, F-10 job runner, F-12 DevOps Tier 1, in parallel.
 4. Stage 1 (26 stories) as one thin end-to-end slice. Merge order for checkout: F-06, then US-40/41/42 as `allocateAndReserve` (F-07), then US-33.
 5. DevOps Tier 1 running on staging by the end of Stage 1. The course requires the full toolchain (Terraform, Ansible, Docker, Kubernetes, Argo CD, GitHub Template Repos), so tiers 2 to 4 are mandatory, not stretch; plan them from Stage 1 onward.
 
@@ -20,12 +20,14 @@ Living status file. Update it at the end of every story or foundation task (it i
 | Stage | Stories | Status |
 |---|---|---|
 | 0 Foundation | F-01 to F-12 | In progress (F-01 to F-04 done) |
-| 1 One delivery order end to end | 26 | Epic 1 partly in progress |
+| 1 One delivery order end to end | 26 | US-01 and US-02 done, US-08 in review |
 | 2 Pickup, transfers, exceptions, returns | 29 | Not started |
-| 3 Polish | 20 | US-04 done, US-03 in review, the others not started |
+| 3 Polish | 20 | US-03 and US-04 done, the others not started |
 
 ## Log
 Format: `YYYY-MM-DD | who | US-xx or F-xx | what | PR link | notes for the next person`
+
+- 2027-01-03 | Dynamitenite | US-08 | Add a store: directory at `/admin/stores`, form at `/admin/stores/new`, `GET /stores` and `POST /stores` (admins only), six demo stores and 15 Coimbatore pincodes in the seed. Also fixed, from US-04: clearing the phone in My Profile failed. priyadharsinee275 remains the owner and reviewer; Dynamitenite is implementing it | https://github.com/Dynamitenite/Vestiq/pull/10 | **Everyone:** run `pnpm db:migrate` (new `stores.phone`, and store codes must be in capitals) and `pnpm db:seed`. No new package. To load data in a server page, use `getApi` from `apps/web/lib/session.ts`. Restart `pnpm dev` after a change in `packages/shared`: the API does not pick it up by itself. **US-09:** reuse `storeSchema` and copy the position again when the pincode changes. **US-10:** the directory does not show yet that a store is inactive. **US-31:** `GET /stores` is for admins only, so customers need their own list of pickup stores. **F-05:** the seed leaves existing pincodes alone, so load the full list with an update if it should replace the approximate positions.
 
 - 2027-01-02 | Dynamitenite | US-03 | Reset a forgotten password: pages `/forgot-password` and `/reset-password`, `POST /auth/password/forgot` and `POST /auth/password/reset`, single-use links that expire after 30 minutes, request limits. New `notifications` module with `NotificationChannel` and a version that prints to the API terminal. Mahalingam-S remains the owner and reviewer; Dynamitenite is implementing it | https://github.com/Dynamitenite/Vestiq/pull/9 | **Everyone:** no migration, no new package. There is no real email yet: the link is in the terminal of `pnpm dev`, and with `NODE_ENV=production` nothing is sent. To change a password anywhere else, also call `SessionService.revokeAll` in the same transaction. **priyadharsinee275 (US-59 to US-62):** the `notifications` module is yours; only the interface and the terminal version exist, and no rows are written to the `notifications` table. To send real email, change `useClass` in `notifications.module.ts`. **US-05:** use `createToken` and `hashToken` (`modules/iam/token.ts`) for invitations, and export and reuse `newPasswordFields` and `passwordsMatch` (`packages/shared/src/auth.ts`) for the password. **F-10:** the reset link is sent from the API process; move it to a job with only an id in the job data.
 

@@ -38,7 +38,7 @@ git clone <repo-url> && cd Vestiq
 cp .env.example .env                     # then set SESSION_SECRET
 pnpm install
 docker compose up -d                     # Postgres; wait until `docker compose ps` shows healthy
-pnpm db:migrate && pnpm db:seed          # tables and four demo users (docs/TESTING.md)
+pnpm db:migrate && pnpm db:seed          # tables, demo users and stores (docs/TESTING.md)
 pnpm dev                                 # web, api, worker
 ```
 - Web: http://localhost:3000

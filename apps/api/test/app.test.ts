@@ -55,6 +55,7 @@ describe('api skeleton', () => {
         '/api/v1/auth/password/forgot',
         '/api/v1/auth/password/reset',
         '/api/v1/me',
+        '/api/v1/stores',
       ]),
     );
     const { schema } =
@@ -68,6 +69,8 @@ describe('api skeleton', () => {
     expect(register.schema.required).toEqual(['name', 'email', 'password', 'confirmPassword']);
     const profile = res.body.paths['/api/v1/me'].patch.requestBody.content['application/json'];
     expect(profile.schema.required).toEqual(['name', 'phone']);
+    const store = res.body.paths['/api/v1/stores'].post.requestBody.content['application/json'];
+    expect(store.schema.properties.type.enum).toEqual(['STORE', 'WAREHOUSE']);
   });
 
   it('does not put health under the prefix', async () => {

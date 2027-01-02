@@ -25,7 +25,7 @@ Issue numbers were read from the GitHub Project board on 2026-12-16; verify befo
 | US-05 | Invite Staff Members | priyadharsinee275 | iam | 2 | #157 | Invitation token hashed with expiry; role + store ids stored on the invitation. |
 | US-06 | Manage User Roles | Mahalingam-S | iam | 1 | #122 | Roles: ADMIN, STORE_MANAGER, STORE_STAFF, CUSTOMER. Writes audit_log. |
 | US-07 | Assign Staff to Stores | Dynamitenite | stores | 1 | #123 | user_store_assignments; store-scoped roles only act on assigned stores. |
-| US-08 | Add a Store Location | priyadharsinee275 | stores | 1 | #124 |  |
+| US-08 | Add a Store Location | priyadharsinee275 | stores | 1 | #124 | Code unique per retailer, in capitals. Position comes from the pincode. Writes audit_log. Also seeds the demo stores (part of F-05). |
 | US-09 | Update Store Details | Mahalingam-S | stores | 3 | #125 |  |
 | US-10 | Deactivate or Reactivate a Store | Dynamitenite | stores | 3 | #126 | Rule 5: open shipments at the store are released and reallocated. |
 | US-11 | Add a Product to the Catalog | Mahalingam-S | catalog | 1 | #127 | Fashion: brand, gender, season, material, size scale, MRP. |
@@ -120,7 +120,7 @@ Issue numbers were read from the GitHub Project board on 2026-12-16; verify befo
 | F-02 | Drizzle baseline schema and migrations for all tables in `ARCHITECTURE.md` section 5 (reviewed by all three before migrations are merged) | Dynamitenite | Stage 1 stories |
 | F-03 | Auth skeleton: users, sessions, argon2id, session cookie, role guard, permission map, tenant context | Dynamitenite (with US-01) | US-02, 03, 05, 06 |
 | F-04 | Shared helpers: transaction + retry helper, idempotency helper, error shape, request id logging, repository helper that adds `retailer_id` | Dynamitenite | US-33, 42 |
-| F-05 | Seed script: 1 retailer, 1 warehouse, 5 Coimbatore stores (RS Puram, Gandhipuram, Peelamedu, Saibaba Colony, Singanallur), ~200 fashion products, ~2,000 variants, uneven stock, pincodes | priyadharsinee275 | demo, tests |
+| F-05 | Seed script. Done in US-01 and US-08: 1 retailer, 4 users, 1 warehouse, 5 Coimbatore stores, 15 pincodes. Left: ~200 fashion products, ~2,000 variants, uneven stock, the full pincode list, staff assigned to stores | priyadharsinee275 | demo, tests |
 | F-06 | `InventoryService` core: reserve, release, commitSale, receive, adjust, transferOut, transferIn, restock + ledger + CHECK constraints + trigger | Dynamitenite | US-17..27, 33, 42, 49, 53, 55, 67 |
 | F-07 | `allocateAndReserve(tx, order)` contract (US-40, 41, 42) | Dynamitenite | US-33 |
 | F-08 | `placeOrder` (US-33) and `POST /pos/orders` walk-in sale (Rule 8) | Mahalingam-S | Stage 1 demo |

@@ -25,6 +25,11 @@ describe('phoneSchema', () => {
     expect(phoneSchema.parse(typed)).toBeNull();
   });
 
+  it.each(['98765 43210', ''])('accepts its own result again: "%s"', (typed) => {
+    const saved = phoneSchema.parse(typed);
+    expect(phoneSchema.parse(saved)).toBe(saved);
+  });
+
   it.each([
     ['too short', '98765'],
     ['too long', '98765432101'],

@@ -46,6 +46,7 @@ pnpm test:ui
 - `us-02-register.spec.ts` adds one customer (`us-02-...@vestiq.test`) to the database per run, and uses 2 of the 30 registrations allowed in 15 minutes; restart the API to reset the count.
 - `us-03-reset-password.spec.ts` asks for one reset link for `customer@vestiq.test` per run. After 5 in 15 minutes the limit answers instead; restart the API to reset the count. The test of a successful reset simulates the answer of the API, because the real link is only printed in the API terminal. To try the real one, see below.
 - `us-04-profile.spec.ts` changes the name and phone of `customer@vestiq.test`. `pnpm db:seed` resets them.
+- `us-08-add-store.spec.ts` adds one store to the database per run, with a code that starts with `E`. Stores cannot be deleted in the app; recreate the database to remove them.
 
 ## Try a password reset by hand
 1. With `pnpm dev` running, open `http://localhost:3000/login` and choose "Forgot password?".
@@ -63,4 +64,18 @@ pnpm test:ui
 | `staff@vestiq.test` | STORE_STAFF | `/fulfilment` |
 | `customer@vestiq.test` | CUSTOMER | `/account` |
 
-F-05 adds stores, the fixed SKUs and the stock levels the UI tests rely on, and assigns the manager and staff to a store.
+## Seed stores
+`pnpm db:seed` also creates these for the demo retailer. The addresses are made up. Running it again resets these six and leaves other stores alone.
+
+| Code | Name | Pincode | Services |
+|---|---|---|---|
+| `RSP` | RS Puram | 641002 | ships, pickup |
+| `GDP` | Gandhipuram | 641012 | ships, pickup |
+| `PLM` | Peelamedu | 641004 | ships, pickup |
+| `SBC` | Saibaba Colony | 641011 | ships, pickup |
+| `SGN` | Singanallur | 641005 | ships, pickup |
+| `CWH` | Coimbatore Warehouse | 641021 | ships |
+
+It also adds 15 Coimbatore pincodes (`apps/api/src/db/demo-stores.ts`). The positions are approximate. To try the Add Store form with a pincode that no demo store uses, take 641035 (Saravanampatti).
+
+F-05 adds the fixed SKUs and the stock levels the UI tests rely on, and assigns the manager and staff to a store.
