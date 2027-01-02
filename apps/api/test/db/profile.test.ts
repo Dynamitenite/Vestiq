@@ -55,8 +55,9 @@ describe('PATCH /me', () => {
     expect((await getMe()).body).toEqual(res.body);
   });
 
-  it('removes the phone when it is empty', async () => {
-    const res = await patchMe({ name: 'Asha', phone: '' });
+  // The profile form sends null, because it cleans the values first.
+  it.each(['', null])('removes the phone when it is %j', async (phone) => {
+    const res = await patchMe({ name: 'Asha', phone });
     expect(res.status).toBe(200);
     expect(res.body.phone).toBeNull();
     expect((await rowOf(shop.customerId)).phone).toBeNull();

@@ -5,13 +5,15 @@ const INDIAN_MOBILE = /^(?:\+91|91|0)?([6-9]\d{9})$/;
 
 /**
  * An optional Indian mobile number. People type it in many ways; it is always saved as
- * +919876543210. An empty one becomes null.
+ * +919876543210. An empty one becomes null. It also accepts null, because a form cleans the values
+ * with this rule and the API then checks the cleaned values again.
  */
 export const phoneSchema = z
   .string('Enter a phone number, or leave it empty')
   .trim()
+  .nullable()
   .transform((typed, context) => {
-    if (typed === '') return null;
+    if (!typed) return null;
     const number = INDIAN_MOBILE.exec(typed.replace(/[\s()-]/g, ''))?.[1];
     if (number) return `+91${number}`;
     context.addIssue('Enter a 10-digit Indian mobile number, for example 98765 43210');

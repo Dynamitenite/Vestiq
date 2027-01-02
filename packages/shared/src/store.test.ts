@@ -27,6 +27,11 @@ describe('storeSchema', () => {
     expect(storeSchema.parse(typed)).toEqual({ ...rsPuram, phone: null });
   });
 
+  it('accepts its own result again, because the form sends the cleaned values', () => {
+    const cleaned = storeSchema.parse(rsPuram);
+    expect(storeSchema.parse(cleaned)).toEqual(cleaned);
+  });
+
   it('saves a phone in the same form as a profile does', () => {
     expect(storeSchema.parse({ ...rsPuram, phone: '98765 43210' }).phone).toBe('+919876543210');
   });

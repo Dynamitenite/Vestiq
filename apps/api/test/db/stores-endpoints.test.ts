@@ -73,6 +73,12 @@ describe('POST /stores', () => {
     expect(list.body).toMatchObject({ items: [res.body, { code: 'RSP' }], total: 2 });
   });
 
+  it('accepts a store without a phone, as the form sends it', async () => {
+    const res = await postStore({ ...gandhipuram, phone: null });
+    expect(res.status).toBe(201);
+    expect(res.body.phone).toBeNull();
+  });
+
   it('answers 409 for a code that exists, also in small letters', async () => {
     const res = await postStore({ ...gandhipuram, code: 'rsp' });
     expect(res.status).toBe(409);
