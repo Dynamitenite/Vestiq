@@ -1,10 +1,14 @@
 // Safe to import in code that runs in the browser: nothing here needs Node.js.
 export {
+  forgotPasswordSchema,
+  type ForgotPasswordInput,
   loginSchema,
   type LoginInput,
   type Me,
   registerSchema,
   type RegisterInput,
+  resetPasswordSchema,
+  type ResetPasswordInput,
 } from './auth.js';
 export * from './enums.js';
 export { ERROR_STATUS, type ApiErrorBody, type ErrorCode } from './errors.js';
