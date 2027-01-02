@@ -129,6 +129,7 @@ export const stores = pgTable(
     type: text('type', { enum: STORE_TYPES }).notNull(),
     address: text('address').notNull(),
     pincode: text('pincode').notNull(),
+    phone: text('phone'),
     lat: doublePrecision('lat').notNull(),
     lng: doublePrecision('lng').notNull(),
     isActive: boolean('is_active').notNull().default(true),
@@ -140,6 +141,8 @@ export const stores = pgTable(
   (t) => [
     tenantKey('stores_retailer_id_unique', t),
     unique('stores_retailer_code_unique').on(t.retailerId, t.code),
+    // Without this, rsp and RSP would be two stores.
+    check('stores_code_uppercase_check', sql`${t.code} = upper(${t.code})`),
     check('stores_type_check', oneOf(t.type, STORE_TYPES)),
   ],
 );
