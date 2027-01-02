@@ -47,6 +47,8 @@ Later the team wrote a 75-story backlog in six epics (see `docs/STORY_MAP.md`). 
 | 2027-01-02 | Login and registration take the retailer from the `DEFAULT_RETAILER_ID` setting: one deployment signs in one retailer's users for now | Emails are unique only within a retailer, and nobody has a session yet at login. Choosing the retailer by web address can replace it later |
 | 2027-01-02 | Every API route needs a signed-in user unless it is marked `@Public()` | A forgotten decorator then blocks strangers instead of letting them in |
 | 2027-01-02 | Phone numbers in a profile are optional Indian mobile numbers, saved like `+919876543210`. Only customers can edit their profile (US-04) | The stores are in Coimbatore, and one saved form makes numbers easy to compare and call |
+| 2027-01-02 | Passwords have 8 to 200 characters, with no forced symbols or capitals (US-02) | Length helps more than forced symbols, and the rule is easy to explain |
+| 2027-01-02 | Registration says when an email already has an account, and is limited to 30 per address in 15 minutes | Issue #117 asks for a message beside the field. The limit makes checking a long list of emails slow |
 
 ## Course toolchain requirement
 The course brief (screenshot supplied by the team, 2026-12-16) says: "Application 7-13: Please repeat applications 1-6 with Toolchain: Backstage (or GitHub Template Repos) · Terraform · Ansible · Docker · Kubernetes · Argo CD." So the DevOps toolchain is a **required deliverable**, not a stretch goal. Unclear from the screenshot alone: what applications 1 to 6 are, whether Vestiq is one of them, and how many applications the team must deliver. See open questions.

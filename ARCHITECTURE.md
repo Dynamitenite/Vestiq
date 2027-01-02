@@ -422,9 +422,11 @@ Pagination `?page=&pageSize=` returning `{ items, total }`. OpenAPI served at `/
 
 **Sessions and login:** a session lasts 7 days. The cookie `vestiq_session` holds a random token; the database holds only its HMAC (key `SESSION_SECRET`, so changing that signs everyone out). A wrong password, an unknown email and a disabled account get the same answer after the same work. After 10 failed logins for one email from one address, or 100 from one address, login answers 429 for up to 15 minutes. The count is in memory, so each API process has its own.
 
+**Registration (US-02):** anyone can create an account, and it is always a `CUSTOMER`; a role in the request is ignored. A password has 8 to 200 characters, with no forced symbols or capitals. The unique rule on `(retailer_id, email)` decides if an email is free, not a query before the insert, so two requests at once make one account. Unlike login, registration does say that an email already has an account, because the customer needs to know. To make checking many emails slow, one address can send 30 registrations in 15 minutes, successful ones included; after that the answer is 429.
+
 The API believes the visitor's address (`X-Forwarded-For`) only from private networks, so the API must be reachable only through the web app, and the ingress must replace that header.
 
-**Controls:** argon2id; session, password reset and invitation tokens stored only as hashes; sessions revocable; rate limits on login, password reset and checkout; same-origin cookies plus an Origin check on mutating requests; Zod on every input; parameterised queries only; CSV import limited by size and row count with a per-row error report; secrets only in environment variables; no PII in logs; Dependabot and `pnpm audit` in CI.
+**Controls:** argon2id; session, password reset and invitation tokens stored only as hashes; sessions revocable; rate limits on login, registration, password reset and checkout; same-origin cookies plus an Origin check on mutating requests; Zod on every input; parameterised queries only; CSV import limited by size and row count with a per-row error report; secrets only in environment variables; no PII in logs; Dependabot and `pnpm audit` in CI.
 
 ---
 
