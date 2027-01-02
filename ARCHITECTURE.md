@@ -153,8 +153,8 @@ All tenant tables have `id` (uuid v7), `retailer_id`, `created_at`, `updated_at`
 - `password_reset_tokens` – user_id, token_hash, expires_at, used_at (US-03; single use)
 - `invitations` – email, role, store_ids, token_hash, expires_at, accepted_at
 - `user_store_assignments` – user_id, store_id
-- `stores` – name, code, type (`STORE` | `WAREHOUSE`), address, pincode, lat, lng, is_active, can_ship, can_pickup
-- `pincodes` (global reference, no retailer_id) – pincode, lat, lng, city, state. Seeded from a public Indian pincode dataset.
+- `stores` – name, code, type (`STORE` | `WAREHOUSE`), address, pincode, phone (optional), lat, lng, is_active, can_ship, can_pickup. `code` is unique per retailer and always in capitals; a CHECK enforces that. `lat` and `lng` are copied from `pincodes` when the store is added
+- `pincodes` (global reference, no retailer_id) – pincode, lat, lng, city, state. `pnpm db:seed` adds 15 Coimbatore pincodes with approximate positions; F-05 loads the rest from a public Indian pincode dataset.
 
 ### Catalog
 - `categories` – name, parent_id (e.g. Men > Shirts > Casual)
@@ -214,7 +214,7 @@ The database cannot check these, because each one compares rows in different tab
 
 ### Platform
 - `idempotency_keys` – key, scope, request_hash, response, expires_at; unique (retailer_id, scope, key) (for stock-moving endpoints other than order creation)
-- `audit_log` – actor, action, entity, entity_id, before, after (roles, prices, store status, settings). Store only the changed fields, never password or token hashes.
+- `audit_log` – actor, action, entity, entity_id, before, after (roles, prices, new stores, store status, settings). Store only the changed fields, never password or token hashes.
 - `notifications` – recipient (email or phone), channel (`EMAIL` | `SMS`), template, dedupe_key, status (`PENDING` | `SENT` | `FAILED`), sent_at. Unique (retailer_id, channel, dedupe_key), so a job that runs twice cannot create the same message twice. The message text is not stored, because it can contain a reset or invitation link.
 - pg-boss creates its own `pgboss` schema for jobs.
 
@@ -378,7 +378,7 @@ Handlers are idempotent, retry with backoff, and land in a dead-letter queue aft
 REST over JSON under `/api/v1`. One error shape:
 `{ "error": { "code": "INSUFFICIENT_STOCK", "message": "...", "details": {...}, "requestId": "..." } }`.
 The codes and their HTTP statuses are in `packages/shared/src/errors.ts`; services throw `AppError` with one of them. `requestId` is also in the `x-request-id` response header and on every log line of the request.
-Pagination `?page=&pageSize=` returning `{ items, total }`. OpenAPI served at `/api/docs`.
+Pagination `?page=&pageSize=` returning `{ items, total }`. `GET /stores` has the same shape but no pages, because a retailer has about 20 stores at most. OpenAPI served at `/api/docs`.
 
 | Module | Representative endpoints | Stories |
 |---|---|---|
@@ -425,6 +425,8 @@ Pagination `?page=&pageSize=` returning `{ items, total }`. OpenAPI served at `/
 **Registration (US-02):** anyone can create an account, and it is always a `CUSTOMER`; a role in the request is ignored. A password has 8 to 200 characters, with no forced symbols or capitals. The unique rule on `(retailer_id, email)` decides if an email is free, not a query before the insert, so two requests at once make one account. Unlike login, registration does say that an email already has an account, because the customer needs to know. To make checking many emails slow, one address can send 30 registrations in 15 minutes, successful ones included; after that the answer is 429.
 
 **Password reset (US-03):** `POST /auth/password/forgot` always answers 204, and does the work after the answer, so neither the answer nor its timing shows if an account exists. An active account gets a link with a random token; the database holds only its HMAC. A link works once, for 30 minutes, and only the newest one works. One conditional UPDATE checks the link and marks it as used, so two requests cannot both use it. In the same transaction the new password is saved, if the account is still active, and every session of the user ends. An expired, used, replaced or unknown link and a disabled account get the same 400. In 15 minutes, one address can ask for 5 links for one email and 30 in total, and try 30 resets; after that the answer is 429. There is no email service yet: `ConsoleChannel` prints the link in the API terminal. With `NODE_ENV=production` it prints only a warning, because anyone who can read the logs could use the link, so resets there need a real `NotificationChannel` first. The work runs in the API process, so a restart at that moment loses it and the user has to ask again; F-10 can move it to a job (see section 9).
+
+**Adding a store (US-08):** admins only (`settings.manage`). The unique rule on `(retailer_id, code)` decides if a code is free, not a query before the insert, so two requests at once make one store; the second gets 409 beside the field. The admin types only the pincode, and the API copies its position, which allocation needs (section 8). A pincode that is not in `pincodes` gets 400. The store and its `audit_log` row are saved in one transaction.
 
 The API believes the visitor's address (`X-Forwarded-For`) only from private networks, so the API must be reachable only through the web app, and the ingress must replace that header.
 
