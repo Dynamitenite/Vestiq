@@ -18,11 +18,18 @@ export default function HomePage() {
         Vestiq
       </h1>
       <p className="text-muted-foreground mt-2">Multi-store inventory, orders and fulfilment.</p>
-      <Button asChild className="mt-6">
-        <Link data-testid="home-sign-in" href="/login">
-          Sign in
-        </Link>
-      </Button>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Button asChild>
+          <Link data-testid="home-sign-in" href="/login">
+            Sign in
+          </Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link data-testid="home-register" href="/register">
+            Create an account
+          </Link>
+        </Button>
+      </div>
     </main>
   );
 }
