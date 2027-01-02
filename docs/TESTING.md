@@ -44,7 +44,14 @@ pnpm test:ui
 - `pnpm exec playwright codegen http://localhost:3000` records a first draft. Add assertions before committing.
 - `us-01-login.spec.ts` enters one wrong password per run. After 10 in 15 minutes the login limit answers instead; restart the API to reset it.
 - `us-02-register.spec.ts` adds one customer (`us-02-...@vestiq.test`) to the database per run, and uses 2 of the 30 registrations allowed in 15 minutes; restart the API to reset the count.
+- `us-03-reset-password.spec.ts` asks for one reset link for `customer@vestiq.test` per run. After 5 in 15 minutes the limit answers instead; restart the API to reset the count. The test of a successful reset simulates the answer of the API, because the real link is only printed in the API terminal. To try the real one, see below.
 - `us-04-profile.spec.ts` changes the name and phone of `customer@vestiq.test`. `pnpm db:seed` resets them.
+
+## Try a password reset by hand
+1. With `pnpm dev` running, open `http://localhost:3000/login` and choose "Forgot password?".
+2. Enter `customer@vestiq.test`. The API prints the link in the terminal of `pnpm dev`.
+3. Open the link, set a new password and sign in with it. The same link is refused the second time.
+4. Run `pnpm db:seed` to bring back the demo password.
 
 ## Seed users
 `pnpm db:seed` creates these. The password of all four is `Vestiq-demo-1`. Running it again resets them. It refuses to run with `NODE_ENV=production`.
